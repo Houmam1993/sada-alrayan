@@ -21,31 +21,65 @@ let lenis=null;
 if(G){gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true})}
 if(move&&window.Lenis){lenis=new Lenis({lerp:.1});lenis.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 
-/* header: clear over a full-screen photo, white after it, tucked away while reading down */
-const head=$(".top"),over=$(".hero")||$(".phero");let last=scrollY;
-const onScroll=()=>{const y=scrollY;head.classList.toggle("solid",!over||y>over.offsetHeight-90);if(Math.abs(y-last)>6){head.classList.toggle("hide",y>last&&y>innerHeight*.5);last=y}};
+/* header: always white with the full-colour logo; tucks away while reading down */
+const head=$(".top");let last=scrollY;
+const onScroll=()=>{const y=scrollY,lim=$(".hero")?60:innerHeight*.5;head.classList.toggle("solid",y>30);if(Math.abs(y-last)>4){head.classList.toggle("hide",y>last&&y>lim);last=y}};
 addEventListener("scroll",onScroll,{passive:true});onScroll();
 const burger=$(".burger"),menu=o=>{root.classList.toggle("menu",o);burger.setAttribute("aria-expanded",o);if(lenis)o?lenis.stop():lenis.start()};
 burger.addEventListener("click",()=>menu(!root.classList.contains("menu")));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.contains("menu"))menu(false)});
 
-/* hero and project openers: the drawing appears, the finished room slides in to rest, scrolling completes it */
-const box=$(".hero,.phero");
-if(box){
-  const s=make($("[data-seam] .cut",box)),home=box.classList.contains("hero"),rest=()=>home?(small.matches?.72:.63):(small.matches?.6:.5);
-  const st={in:0,p:0,mx:0},draw=()=>{const r=s.at(rest()+st.mx);s.set((1+(r-1)*st.in)*(1-st.p))};
+/* home hero: the client's logo, drawn exactly, opens into the finished room. A canvas lies over the photo; the logo's bars are holes in it. */
+const hero=$(".hero[data-logo]");
+if(hero){
+  const cv=$("canvas",hero),c=cv.getContext("2d"),mk=$(".mk",hero),grey=hero.classList.contains("grey"),copy=$(".copy",hero),cap=$(".cap",hero);
+  const D={bar1:"M627.1 -2.3L667 62C683 88 688.6 120 688.6 146C688.6 172 681.5 195 669.6 214.5L458.5 553.9 369.9 696.3 281.6 554.9Z",bar2:"M752.7 201.2L837 337C845 350 852 361 860 373C846 368 832 378 819.5 394.5L591.4 759.4 409.3 759.4Z",bar3:"M883.6 413.8L970.4 555 843 759.4 668 759.4Z",fold:"M458.5 553.9L498.3 614.4 409.3 759.2 369.9 696.3Z"};
+  /* colours measured along each bar in the logo file: angle, start, end, stops */
+  const C={bar1:[122.5,-333,382,"35b1cb 35b1cb 35b1cb 0baac7 00a4c0 009dbc 0094b4 0086a4 007793 006986 006885"],bar2:[125,-262,383,"0facc8 03a7c3 00a1be 019bba 0090b0 0183a1 007692 006986 006885 006885 006885"],bar3:[120,-79,320,"36b1ca 34b1cb 0baac7 00a4c2 009fbd 009bba 0090af 0185a2 017894 016c88 026682"],fold:[35,696,769,"455859 495c5d 516467 5a6d71 64777b 6a7e81 6e8185 708387 728589 74878b 74888e"]},AT=[0,3,7,11,15,19,23,27,31,35,39];
+  const B={};for(const k in D){const [t,a,b,s]=C[k],r=t*Math.PI/180,x=Math.cos(r),y=Math.sin(r),g=c.createLinearGradient(x*a,y*a,x*b,y*b);s.split(" ").forEach((h,i)=>g.addColorStop((AT[i]+.5)/40,"#"+h));B[k]={p:new Path2D(D[k]),g}}
+  const bars=["bar1","bar2","bar3"],P=[646,512],AX=[-.5275,.8495];   /* P: middle of the centre bar, where the camera goes in. AX: the bars' direction */
+  const st={p:0,a:[1,1,1],f:1};let W=1,H=1,r=1,L={x:0,y:0,k:1},S=20;
+  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t);
+  const measure=()=>{const s=cv.parentElement;W=s.clientWidth;H=s.clientHeight;r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*r);cv.height=Math.round(H*r);const m=mk.getBoundingClientRect(),q=s.getBoundingClientRect();L={x:m.left-q.left,y:m.top-q.top,k:m.width/690};S=(W/2*.85+H/2*.53)/(76*L.k)*1.25;draw()};
+  const draw=()=>{
+    const z=ease(clamp((st.p-.1)/.9)),s=Math.exp(Math.log(S)*z),fade=grey?0:1-ease(clamp(st.p/.34));
+    const px=L.x+(P[0]-281)*L.k,py=L.y+(P[1]+3)*L.k,m=ease(clamp(z*1.5)),k=L.k*s,tx=px+(W/2-px)*m-P[0]*k,ty=py+(H/2-py)*m-P[1]*k;
+    const cam=()=>c.setTransform(k*r,0,0,k*r,tx*r,ty*r);
+    c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="source-over";c.clearRect(0,0,cv.width,cv.height);
+    if(z>=.995)return;
+    c.fillStyle=grey?"#747579":"#fff";c.fillRect(0,0,cv.width,cv.height);cam();
+    bars.forEach((b,i)=>{const v=st.a[i];if(v<=0)return;c.save();
+      if(v<1){/* each bar grows from its foot, along its own direction */const t=AX[0]*400+AX[1]*760-(1-0)*v*960,n=[-AX[1],AX[0]],o=[AX[0]*t,AX[1]*t];c.beginPath();[[-2e3,0],[2e3,0],[2e3,2e3],[-2e3,2e3]].forEach(([u,w],j)=>c[j?"lineTo":"moveTo"](o[0]+n[0]*u+AX[0]*w,o[1]+n[1]*u+AX[1]*w));c.clip()}
+      c.globalCompositeOperation="destination-out";c.fillStyle="#000";c.fill(B[b].p);
+      if(fade>0){c.globalCompositeOperation="source-over";c.globalAlpha=fade;c.fillStyle=B[b].g;c.fill(B[b].p)}
+      c.restore()});
+    c.globalCompositeOperation="source-over";c.globalAlpha=st.f;if(st.f>0){c.fillStyle=B.fold.g;c.fill(B.fold.p)}
+  };
+  measure();addEventListener("resize",measure);
   if(move){
-    gsap.to(st,{in:1,duration:1.9,delay:.35,ease:"expo.inOut",onUpdate:draw});
-    gsap.from($(".under",box),{opacity:0,duration:1.1,ease:"power1.out"});
-    if(home)gsap.from(".hero h1 span,.hero .copy p,.hero .copy .btn",{y:46,opacity:0,duration:1.2,stagger:.09,delay:.2,ease:"expo.out"});
-    else gsap.from(".phero h1",{y:60,opacity:0,duration:1.3,delay:.4,ease:"expo.out"});
-    const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:box,start:"top top",end:"bottom bottom",scrub:.6}});
-    tl.to(st,{p:1,duration:.86,ease:"sine.inOut",onUpdate:draw},0).to({},{duration:.14});
-    if(home)tl.to(".hero .copy",{yPercent:-30,opacity:0,duration:.42,ease:"power1.in"},.04).to(".hero .tint",{opacity:.12,duration:.5},.2);
-    if(matchMedia("(hover:hover) and (pointer:fine)").matches)box.addEventListener("pointermove",e=>gsap.to(st,{mx:(e.clientX/innerWidth-.5)*.09,duration:1.2,ease:"power3.out",overwrite:"auto",onUpdate:draw}));
-  }else{st.in=1}
+    st.a=[0,0,0];st.f=0;draw();
+    [0,1,2].forEach(i=>gsap.to(st.a,{[i]:1,duration:1.35,delay:.15+i*.14,ease:"expo.inOut",onUpdate:draw}));gsap.to(st,{f:1,duration:.6,delay:1.35,ease:"power2.out",onUpdate:draw});
+    gsap.from($$("h1 span,p,.btn",copy),{y:34,opacity:0,duration:1.1,stagger:.08,delay:.5,ease:"expo.out"});
+    gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:hero,start:"top top",end:"bottom bottom",scrub:.7}})
+      .to(st,{p:1,duration:.86,onUpdate:draw},0).to(copy,{y:-70,opacity:0,duration:.24,ease:"power1.in"},.03)
+      .fromTo($(".room",hero),{scale:1.12},{scale:1,duration:.95},0).fromTo(cap,{opacity:0,y:30},{opacity:1,y:0,duration:.1},.84).to({},{duration:.06});
+  }else hero.style.height="auto";
+}
+
+/* hero, second idea: a white sheet folded back along the logo's angle, with the logo's grey fold as its edge */
+const fold=$(".hero.fold");
+if(fold){
+  const s=make($(".cut",fold)),bd=$(".band",fold),st={in:0,p:0},rest=()=>small.matches?.8:.6;
+  const draw=()=>{const f=(1+(s.at(rest())-1)*st.in)*(1-st.p),W=fold.clientWidth,H=$(".stick",fold).clientHeight;s.set(f);bd.style.transform=`matrix(1,0,${-LEAN},1,${f*(W+LEAN*H)-bd.offsetWidth+1},0)`};
+  if(move){gsap.to(st,{in:1,duration:1.7,delay:.2,ease:"expo.inOut",onUpdate:draw});gsap.from($$("h1 span,p,.btn",fold),{y:34,opacity:0,duration:1.1,stagger:.08,delay:.4,ease:"expo.out"});
+    gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:fold,start:"top top",end:"bottom bottom",scrub:.6}}).to(st,{p:1,duration:.85,ease:"sine.inOut",onUpdate:draw},0).to($(".copy",fold),{x:-160,opacity:0,duration:.3,ease:"power1.in"},.02).to({},{duration:.15})}
+  else{st.in=1;fold.style.height="auto"}
   draw();addEventListener("resize",()=>{s.measure();draw()});
 }
+
+/* project pages: the photo is cut in once along the logo's angle */
+const opener=$(".phero .cut");
+if(opener){const s=make(opener),st={f:move?1:0};s.set(st.f);if(move){gsap.to(st,{f:0,duration:1.5,delay:.1,ease:"expo.inOut",onUpdate:()=>s.set(st.f)});gsap.from(".phero h1",{y:44,opacity:0,duration:1.1,delay:.9,ease:"expo.out"})}addEventListener("resize",()=>s.measure())}
 
 /* studio page: the same idea across one wide picture */
 const wide=$(".wide .cut");
