@@ -128,8 +128,8 @@ html:not(.js) .stages .cut{clip-path:inset(0 0 0 calc(var(--k,0)*25%))}
 .acc [open] summary::after{transform:rotate(45deg)}
 .acc p{max-width:34em;font-size:18px;color:#d5e6ee}.acc .lnk{color:#fff;margin:14px 0 30px}
 .end{min-height:min(92vh,900px);display:flex;align-items:flex-end;padding:var(--gap) 0 clamp(50px,6vw,100px)}
-.end .art{position:absolute;inset:0}.end .art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--petrol) 6%,rgba(4,56,79,.5) 60%,rgba(4,56,79,.15))}
-.end .wrap{position:relative}.end h2{font-size:clamp(54px,8.6vw,168px);line-height:.9;letter-spacing:-.03em;max-width:9.5em}
+.end .art{position:absolute;inset:0}.end .art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,30,42,.94),rgba(3,30,42,.72) 34%,rgba(3,30,42,.12) 72%,rgba(3,30,42,0))}
+.end .wrap{position:relative}.end h2{font-size:clamp(54px,8.6vw,168px);line-height:1;letter-spacing:-.03em;max-width:9.5em}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:18px clamp(24px,3vw,52px);margin-top:clamp(30px,3.6vw,60px)}.tel{font-size:clamp(19px,1.5vw,24px);font-weight:500;padding:8px 0}.tel:hover{color:#8fdcea}
 
 /* footer */
