@@ -231,3 +231,14 @@ html:not(.js) .ts .t+.t,html:not(.js) .inset .cut+.cut{display:none}
 .js [data-seam] .cut:not([style]){visibility:hidden}
 dialog.lo img{max-width:min(92vw,860px)}
 @media(max-height:520px){.hero .copy p{display:none}}
+/* fourth hero: the sample board */
+.hero.board{height:300vh;height:300lvh;background:#e8e8e6}.js .hero.board:not(.still) .room{visibility:hidden}
+.hero.board .dusk{position:absolute;inset:0;opacity:0;background:rgba(16,18,20,.34)}
+.hero.board .names span{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font-size:13px;line-height:1.3;color:var(--soft);transform-origin:0 0}
+.hero.board .copy{position:absolute;left:50%;top:0;bottom:0;margin-left:-19em;width:38em;padding:78px 0 0;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;text-align:center;gap:clamp(12px,2.2vh,22px)}
+.hero.board h1{font-size:clamp(26px,min(5vw,8.6vh),92px)}.hero.board .side{max-width:25em}
+.hero.board.done .copy,.hero.board.still .copy{align-content:end;padding-bottom:clamp(30px,6vh,64px)}
+body:has(.hero.board) .top:not(.solid)::before{background:none}
+.hero.board.still .copy{color:#fff}.hero.board.still .dim{opacity:1}
+@media(max-aspect-ratio:1/1){.hero.board .copy{left:var(--gut);right:var(--gut);width:auto;margin:0;padding:0 0 4vh;gap:12px}.hero.board h1{font-size:clamp(32px,10vw,72px)}.hero.board .names span{font-size:12px}}
+@media(max-height:560px){.hero.board .names{display:none}}
