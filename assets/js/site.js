@@ -32,7 +32,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.contains("men
 /* home hero: the client's logo, drawn exactly, opens into the finished room. A canvas lies over the photo; the logo's bars are holes in it. */
 const hero=$(".hero[data-logo]");
 if(hero){
-  const cv=$("canvas",hero),c=cv.getContext("2d"),mk=$(".mk",hero),grey=hero.classList.contains("grey"),copy=$(".copy",hero),cap=$(".cap",hero);
+  const cv=$("canvas",hero),c=cv.getContext("2d"),mk=$(".mk",hero),grey=hero.classList.contains("grey"),copy=$(".copy",hero);
   const D={bar1:"M627.1 -2.3L667 62C683 88 688.6 120 688.6 146C688.6 172 681.5 195 669.6 214.5L458.5 553.9 369.9 696.3 281.6 554.9Z",bar2:"M752.7 201.2L837 337C845 350 852 361 860 373C846 368 832 378 819.5 394.5L591.4 759.4 409.3 759.4Z",bar3:"M883.6 413.8L970.4 555 843 759.4 668 759.4Z",fold:"M458.5 553.9L498.3 614.4 409.3 759.2 369.9 696.3Z"};
   /* colours measured along each bar in the logo file: angle, start, end, stops */
   const C={bar1:[122.5,-333,382,"35b1cb 35b1cb 35b1cb 0baac7 00a4c0 009dbc 0094b4 0086a4 007793 006986 006885"],bar2:[125,-262,383,"0facc8 03a7c3 00a1be 019bba 0090b0 0183a1 007692 006986 006885 006885 006885"],bar3:[120,-79,320,"36b1ca 34b1cb 0baac7 00a4c2 009fbd 009bba 0090af 0185a2 017894 016c88 026682"],fold:[35,696,769,"455859 495c5d 516467 5a6d71 64777b 6a7e81 6e8185 708387 728589 74878b 74888e"]},AT=[0,3,7,11,15,19,23,27,31,35,39];
@@ -40,7 +40,7 @@ if(hero){
   const bars=["bar1","bar2","bar3"],P=[646,512],AX=[-.5275,.8495];   /* P: middle of the centre bar, where the camera goes in. AX: the bars' direction */
   const st={p:0,a:[1,1,1],f:1};let W=1,H=1,r=1,L={x:0,y:0,k:1},S=20;
   const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t);
-  const measure=()=>{const s=cv.parentElement;W=s.clientWidth;H=s.clientHeight;r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*r);cv.height=Math.round(H*r);const m=mk.getBoundingClientRect(),q=s.getBoundingClientRect();L={x:m.left-q.left,y:m.top-q.top,k:m.width/690};S=(W/2*.85+H/2*.53)/(76*L.k)*1.25;draw()};
+  const measure=()=>{const s=cv.parentElement;W=s.clientWidth;H=s.clientHeight;r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*r);cv.height=Math.round(H*r);const m=mk.getBoundingClientRect(),q=s.getBoundingClientRect();const k=Math.min(m.width/690,m.height/763);L={x:m.left-q.left+(m.width-690*k)/2,y:m.top-q.top+(m.height-763*k)/2,k};S=(W/2*.85+H/2*.53)/(76*L.k)*1.25;draw()};
   const draw=()=>{
     const z=ease(clamp((st.p-.1)/.9)),s=Math.exp(Math.log(S)*z),fade=grey?0:1-ease(clamp(st.p/.34));
     const px=L.x+(P[0]-281)*L.k,py=L.y+(P[1]+3)*L.k,m=ease(clamp(z*1.5)),k=L.k*s,tx=px+(W/2-px)*m-P[0]*k,ty=py+(H/2-py)*m-P[1]*k;
@@ -59,10 +59,16 @@ if(hero){
   if(move){
     st.a=[0,0,0];st.f=0;draw();
     [0,1,2].forEach(i=>gsap.to(st.a,{[i]:1,duration:1.35,delay:.15+i*.14,ease:"expo.inOut",onUpdate:draw}));gsap.to(st,{f:1,duration:.6,delay:1.35,ease:"power2.out",onUpdate:draw});
-    gsap.from($$("h1 span,p,.btn",copy),{y:34,opacity:0,duration:1.1,stagger:.08,delay:.5,ease:"expo.out"});
-    gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:hero,start:"top top",end:"bottom bottom",scrub:.7}})
-      .to(st,{p:1,duration:.86,onUpdate:draw},0).to(copy,{y:-70,opacity:0,duration:.24,ease:"power1.in"},.03)
-      .fromTo($(".room",hero),{scale:1.12},{scale:1,duration:.95},0).fromTo(cap,{opacity:0,y:30},{opacity:1,y:0,duration:.1},.84).to({},{duration:.06});
+    const words=$$("h1 span,p,.btn",copy);
+    gsap.fromTo(words,{y:30,opacity:0},{y:0,opacity:1,duration:1.1,stagger:.08,delay:.7,ease:"expo.out"});
+    /* the words leave as the logo opens and come back in white over the finished room, then everything holds before the page moves on */
+    gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:hero,start:"top top",end:"bottom bottom",scrub:.6,invalidateOnRefresh:true}})
+      .to(st,{p:1,duration:.68,onUpdate:()=>{draw();hero.classList.toggle("done",st.p>.5)}},0)
+      .fromTo($(".room",hero),{scale:1.12},{scale:1,duration:.74},0)
+      .fromTo(copy,{autoAlpha:1,y:0},{autoAlpha:0,y:-24,duration:.12,immediateRender:false},.02)
+      .to($(".dim",hero),{opacity:1,duration:.16},.56)
+      .fromTo(copy,{autoAlpha:0,y:36},{autoAlpha:1,y:0,duration:.16,ease:"power2.out",immediateRender:false},.62)
+      .to({},{duration:.22});
   }else hero.style.height="auto";
 }
 
@@ -72,7 +78,7 @@ if(fold){
   const s=make($(".cut",fold)),bd=$(".band",fold),st={in:0,p:0},rest=()=>small.matches?.8:.6;
   const draw=()=>{const f=(1+(s.at(rest())-1)*st.in)*(1-st.p),W=fold.clientWidth,H=$(".stick",fold).clientHeight;s.set(f);bd.style.transform=`matrix(1,0,${-LEAN},1,${f*(W+LEAN*H)-bd.offsetWidth+1},0)`};
   if(move){gsap.to(st,{in:1,duration:1.7,delay:.2,ease:"expo.inOut",onUpdate:draw});gsap.from($$("h1 span,p,.btn",fold),{y:34,opacity:0,duration:1.1,stagger:.08,delay:.4,ease:"expo.out"});
-    gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:fold,start:"top top",end:"bottom bottom",scrub:.6}}).to(st,{p:1,duration:.85,ease:"sine.inOut",onUpdate:draw},0).to($(".copy",fold),{x:-160,opacity:0,duration:.3,ease:"power1.in"},.02).to({},{duration:.15})}
+    gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:fold,start:"top top",end:"bottom bottom",scrub:.6}}).to(st,{p:1,duration:.85,ease:"sine.inOut",onUpdate:draw},0).fromTo($(".copy",fold),{x:0,opacity:1},{x:-160,immediateRender:false,opacity:0,duration:.3,ease:"power1.in"},.02).to({},{duration:.15})}
   else{st.in=1;fold.style.height="auto"}
   draw();addEventListener("resize",()=>{s.measure();draw()});
 }
