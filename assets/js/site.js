@@ -1,177 +1,120 @@
-/* Sada Alrayan — shared behaviour. Every block checks that its elements exist. */
+/* Sada Alrayan: motion and behaviour. The page is complete without this file; every block checks its elements. */
 {
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const G=!!(window.gsap&&window.ScrollTrigger);
-const anim=G&&!reduce;
-if(!anim)document.documentElement.classList.add("no-anim");
-const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement;
+const G=!!(window.gsap&&window.ScrollTrigger),calm=matchMedia("(prefers-reduced-motion: reduce)").matches,move=G&&!calm;
+const small=matchMedia("(max-width:800px)");
+root.classList.add("js");
+
+/* The seam. t is the logo bar's lean (across / down). f=0 shows the whole photo, f=1 hides it. Only transforms move, so the GPU does the work. */
+const LEAN=.62;
+function seam(cut){
+  const inn=cut.firstElementChild;let W=1,H=1,f=1;
+  const o={measure(){const p=cut.parentElement;W=p.clientWidth;H=p.clientHeight;cut.style.right="auto";cut.style.width=Math.ceil(W+LEAN*H)+"px";inn.style.width=W+"px";o.set(f)},
+    set(v){f=v;const x=f*(W+LEAN*H);cut.style.transform=`matrix(1,0,${-LEAN},1,${x},0)`;inn.style.transform=`matrix(1,0,${LEAN},1,${-x},0)`},
+    /* f that puts the middle of the seam at a share of the width */
+    at(m){return(m*W+LEAN*H/2)/(W+LEAN*H)}};
+  o.measure();return o;
+}
+const seams=[],make=c=>{const s=seam(c);seams.push(s);return s};
+
 let lenis=null;
+if(G){gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true})}
+if(move&&window.Lenis){lenis=new Lenis({lerp:.1});lenis.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 
-/* smooth scroll */
-if(G)gsap.registerPlugin(ScrollTrigger);
-if(anim&&window.Lenis){
-  lenis=new Lenis({lerp:.085,wheelMultiplier:.9});
-  lenis.on("scroll",ScrollTrigger.update);
-  gsap.ticker.add(t=>lenis.raf(t*1000));
-  gsap.ticker.lagSmoothing(0);
+/* header: clear over a full-screen photo, white after it, tucked away while reading down */
+const head=$(".top"),over=$(".hero")||$(".phero");let last=scrollY;
+const onScroll=()=>{const y=scrollY;head.classList.toggle("solid",!over||y>over.offsetHeight-90);if(Math.abs(y-last)>6){head.classList.toggle("hide",y>last&&y>innerHeight*.5);last=y}};
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+const burger=$(".burger"),menu=o=>{root.classList.toggle("menu",o);burger.setAttribute("aria-expanded",o);if(lenis)o?lenis.stop():lenis.start()};
+burger.addEventListener("click",()=>menu(!root.classList.contains("menu")));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.contains("menu"))menu(false)});
+
+/* hero and project openers: the drawing appears, the finished room slides in to rest, scrolling completes it */
+const box=$(".hero,.phero");
+if(box){
+  const s=make($("[data-seam] .cut",box)),home=box.classList.contains("hero"),rest=()=>home?(small.matches?.72:.63):(small.matches?.6:.5);
+  const st={in:0,p:0,mx:0},draw=()=>{const r=s.at(rest()+st.mx);s.set((1+(r-1)*st.in)*(1-st.p))};
+  if(move){
+    gsap.to(st,{in:1,duration:1.9,delay:.35,ease:"expo.inOut",onUpdate:draw});
+    gsap.from($(".under",box),{opacity:0,duration:1.1,ease:"power1.out"});
+    if(home)gsap.from(".hero h1 span,.hero .copy p,.hero .copy .btn",{y:46,opacity:0,duration:1.2,stagger:.09,delay:.2,ease:"expo.out"});
+    else gsap.from(".phero h1",{y:60,opacity:0,duration:1.3,delay:.4,ease:"expo.out"});
+    const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:box,start:"top top",end:"bottom bottom",scrub:.6}});
+    tl.to(st,{p:1,duration:.86,ease:"sine.inOut",onUpdate:draw},0).to({},{duration:.14});
+    if(home)tl.to(".hero .copy",{yPercent:-30,opacity:0,duration:.42,ease:"power1.in"},.04).to(".hero .tint",{opacity:.12,duration:.5},.2);
+    if(matchMedia("(hover:hover) and (pointer:fine)").matches)box.addEventListener("pointermove",e=>gsap.to(st,{mx:(e.clientX/innerWidth-.5)*.09,duration:1.2,ease:"power3.out",overwrite:"auto",onUpdate:draw}));
+  }else{st.in=1}
+  draw();addEventListener("resize",()=>{s.measure();draw()});
 }
 
-/* in-page anchors glide; links to other pages are left alone */
-document.addEventListener("click",e=>{
-  const a=e.target.closest('a[href^="#"]');if(!a)return;
-  const id=a.getAttribute("href"),el=id.length>1&&$(id);
-  if(el&&lenis){e.preventDefault();setMenu(false);lenis.scrollTo(el,{duration:1.4})}
-});
+/* studio page: the same idea across one wide picture */
+const wide=$(".wide .cut");
+if(wide){const s=make(wide);if(move){const st={f:1};s.set(1);gsap.to(st,{f:0,ease:"none",onUpdate:()=>s.set(st.f),scrollTrigger:{trigger:".wide",start:"top 65%",end:"bottom 85%",scrub:.6}})}else s.set(s.at(.4));addEventListener("resize",s.measure)}
 
-/* header */
-const top=$(".top"),hero=$(".hero");
-const setTop=()=>{if(!top)return;const lim=hero?hero.offsetHeight-innerHeight*1.05:40;top.classList.toggle("solid",scrollY>lim)};
-addEventListener("scroll",setTop,{passive:true});setTop();
-
-/* menu */
-const menu=$("#menu"),mb=$(".menu-btn");
-function setMenu(o){if(!menu)return;menu.classList.toggle("open",o);mb&&mb.setAttribute("aria-expanded",o);if(lenis)o?lenis.stop():lenis.start()}
-mb&&mb.addEventListener("click",()=>setMenu(true));
-$("#menu .x")&&$("#menu .x").addEventListener("click",()=>setMenu(false));
-$$("#menu a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
-addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
-
-/* cursor */
-const cu=$(".cur");
-if(cu&&G&&matchMedia("(hover:hover) and (pointer:fine)").matches){
-  const qx=gsap.quickTo(cu,"x",{duration:.5,ease:"power3"}),qy=gsap.quickTo(cu,"y",{duration:.5,ease:"power3"});
-  addEventListener("pointermove",e=>{cu.style.opacity=1;qx(e.clientX);qy(e.clientY);cu.classList.toggle("big",!!e.target.closest("[data-cursor]"))});
-}
-
-/* loader (first visit to the home page only) and hero intro */
-const loader=$("#loader");
-function heroIntro(d){
-  if(!anim||!hero)return;
-  gsap.from(".hero h1 .ln>span",{yPercent:110,duration:1.3,stagger:.1,ease:"expo.out",delay:d});
-  gsap.from(".hero .copy p,.hero .cta,.hero .foot",{opacity:0,y:24,duration:1.1,stagger:.08,ease:"power3.out",delay:d+.3});
-}
-if(loader){
-  if(anim&&!store.get("sa-seen")){
-    store.set("sa-seen","1");loader.style.animation="none";
-    const ps=loader.querySelectorAll("path");
-    ps.forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
-    const c={v:0},n=loader.querySelector(".count");
-    gsap.timeline()
-      .to(ps,{strokeDashoffset:0,duration:1.2,stagger:.15,ease:"power2.inOut"},0)
-      .to(c,{v:100,duration:1.5,ease:"power2.inOut",onUpdate:()=>n.textContent=Math.round(c.v)},0)
-      .to(ps,{fill:"#9fd3df",duration:.4},1.15)
-      .to(loader,{clipPath:"inset(0 0 100% 0)",duration:1,ease:"expo.inOut"},1.65)
-      .set(loader,{display:"none"});
-    heroIntro(2.1);
-  }else{loader.style.display="none";heroIntro(.15)}
-}
-
-/* home hero: the camera zooms through the logo's middle bar until the photo fills the screen (scrubbed) */
-if(hero){
-  const ph=$(".hero .mark"),svg=$(".hero .full"),img=$("#himg"),mg=$("#hmg"),fold=$("#hfold"),shade=$(".hero .shade"),cap=$(".hero .cap"),copy=$(".hero .copy");
-  const VB=[67,-2,692,763],P=[435,520],SMAX=30;
-  let L={W:1440,H:900,x:0,y:0,k:1};
-  const st={p:0};
-  const layout=()=>{const W=innerWidth,H=hero.querySelector(".stage").clientHeight,r=ph.getBoundingClientRect();svg.setAttribute("viewBox",`0 0 ${W} ${H}`);img.setAttribute("width",W);img.setAttribute("height",H);L={W,H,x:r.left,y:r.top-(hero.querySelector(".stage").getBoundingClientRect().top),k:r.width/VB[2]};draw()};
-  const draw=()=>{
-    const p=st.p,e=p*p*(3-2*p),s=Math.exp(Math.log(SMAX)*p*p);
-    const px=L.x+(P[0]-VB[0])*L.k,py=L.y+(P[1]-VB[1])*L.k;
-    const tx=px+(L.W/2-px)*e,ty=py+(L.H/2-py)*e;
-    const t=`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-px).toFixed(2)} ${(-py).toFixed(2)}) translate(${L.x.toFixed(2)} ${L.y.toFixed(2)}) scale(${L.k.toFixed(5)}) translate(${-VB[0]} ${-VB[1]})`;
-    mg.setAttribute("transform",t);fold.setAttribute("transform",t);
-  };
-  layout();addEventListener("resize",layout);
-  if(anim){
-    gsap.from(svg,{opacity:0,duration:1.8,ease:"power2.out",delay:store.get("sa-seen")&&loader&&loader.style.display==="none"?.1:2});
-    const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:hero,start:"top top",end:"bottom bottom",scrub:1.2,onUpdate:s=>top&&top.classList.toggle("dark",s.progress>.5)}});
-    tl.to(st,{p:1,duration:.8,ease:"power1.inOut",onUpdate:draw},0)
-      .to(fold,{opacity:0,duration:.12},.02)
-      .to(copy,{y:-140,opacity:0,duration:.3,ease:"power1.in"},0)
-      .to(".hero .foot",{opacity:0,duration:.1},0)
-      .fromTo(img,{scale:1.08,transformOrigin:"50% 50%"},{scale:1,duration:.9},0)
-      .to(shade,{opacity:1,duration:.2},.66)
-      .fromTo(cap,{opacity:0,y:50},{opacity:1,y:0,duration:.18,ease:"power2.out"},.78)
-      .to({},{duration:.05});
-  }else{st.p=1;draw();fold.style.opacity=0;shade.style.opacity=1;cap.style.opacity=1;copy.style.display="none";top&&top.classList.add("dark")}
-}
-
-/* statement words light up while reading */
-const stmt=$("#stmt");
-if(stmt){
-  stmt.innerHTML=stmt.innerHTML.replace(/(<em>.*?<\/em>)|([^\s<]+)/g,(m,em,w)=>`<span class="w">${em||w}</span>`);
-  const ws=[...stmt.querySelectorAll(".w")];
-  if(anim)gsap.to(ws,{opacity:1,stagger:.1,ease:"none",scrollTrigger:{trigger:stmt,start:"top 80%",end:"bottom 50%",scrub:.8}});
-  else ws.forEach(w=>w.style.opacity=1);
-}
-
-/* counters */
-if(anim)$$(".nums b[data-n]").forEach(b=>{const n=+b.dataset.n,s=b.dataset.s||"",o={v:b.dataset.from?+b.dataset.from:0};b.textContent=Math.round(o.v)+s;ScrollTrigger.create({trigger:b,start:"top 90%",once:true,onEnter:()=>gsap.to(o,{v:n,duration:2.4,ease:"power3.out",onUpdate:()=>b.textContent=Math.round(o.v)+s})})});
-
-/* featured work: one full banner; the next project wipes up over it as you scroll */
+/* selected projects: one full banner, each project cut in over the last along the logo's angle */
 const work=$(".work");
 if(work){
-  const slides=$$(".work .slide"),imgs=slides.map(s=>s.querySelector("img")),ts=$$(".work .t"),dots=$$(".work .dots button"),num=$(".work .count b"),n=slides.length;
-  let act=-1;
-  const set=i=>{if(i===act)return;ts.forEach((t,k)=>t.classList.toggle("on",k===i));dots.forEach((d,k)=>d.setAttribute("aria-current",k===i));slides.forEach((s,k)=>s.classList.toggle("on",k===i));if(num)num.textContent=String(i+1).padStart(2,"0");act=i};
-  set(0);
-  if(anim){
-    const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:work,start:"top top",end:"bottom bottom",scrub:1,onUpdate:s=>set(Math.min(n-1,Math.round(s.progress*(n-1))))}});
-    imgs.forEach((im,k)=>tl.fromTo(im,{scale:1.14},{scale:1,duration:1.4},Math.max(0,k-.4)));
-    slides.forEach((s,k)=>{if(k)tl.fromTo(s,{clipPath:"inset(100% 0% 0% 0%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:.6,ease:"power2.inOut"},k-.6)});
-  }else{
-    const upd=()=>{const r=work.getBoundingClientRect(),tot=work.offsetHeight-innerHeight;set(Math.min(n-1,Math.floor(Math.max(0,-r.top/tot)*n)))};
-    addEventListener("scroll",upd,{passive:true});upd();
-  }
-  dots.forEach((d,k)=>d.addEventListener("click",()=>{const y=work.offsetTop+(work.offsetHeight-innerHeight)*k/(n-1);lenis?lenis.scrollTo(y,{duration:1.6}):scrollTo({top:y,behavior:"smooth"})}));
+  const S=$$(".slide .cut",work).map(make),I=$$(".inset .cut",work).map(make),T=$$(".t",work),im=$$(".slide img",work),n=S.length;let on=-1;
+  const say=i=>{if(i===on)return;const was=on;on=i;T.forEach((t,k)=>{if(k!==i&&k!==was)t.style.visibility="hidden"});
+    if(!move){T.forEach((t,k)=>t.style.visibility=k===i?"visible":"hidden");return}
+    if(was>=0)gsap.to(T[was],{opacity:0,y:-24,duration:.3,overwrite:true,onComplete:()=>{T[was].style.visibility="hidden"}});
+    T[i].style.visibility="visible";gsap.fromTo(T[i],{opacity:0,y:44},{opacity:1,y:0,duration:.9,delay:was>=0?.18:0,ease:"expo.out",overwrite:true})};
+  const paint=p=>{const x=p*(n-1);S.forEach((s,k)=>{const f=k?1-Math.min(1,Math.max(0,(x-(k-1)-.12)/.76)):0;const g=f*f*(3-2*f);s.set(g);I[k]&&I[k].set(k?Math.min(1,g*1.25):0)});say(Math.min(n-1,Math.round(x)))};
+  const now=()=>{const r=work.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))};
+  if(move){const st={p:0};gsap.to(st,{p:1,ease:"none",onUpdate:()=>paint(st.p),scrollTrigger:{trigger:work,start:"top top",end:"bottom bottom",scrub:.6}});
+    im.forEach((m,k)=>gsap.fromTo(m,{scale:1.1},{scale:1,ease:"none",scrollTrigger:{trigger:work,start:()=>"top+="+work.offsetHeight*(k-1)/n+" top",end:()=>"top+="+work.offsetHeight*(k+1)/n+" top",scrub:.6}}))}
+  else addEventListener("scroll",()=>paint(now()),{passive:true});
+  paint(now());addEventListener("resize",()=>{[...S,...I].forEach(s=>s.measure());paint(now())});
 }
 
-/* craft: the sticky photo follows the trade in view */
-const its=$$(".craft .it"),fr=$$(".craft .frame img");
-if(its.length&&fr.length){
-  let a=0;its[0].classList.add("on");
-  const set=i=>{if(i===a||i<0)return;fr.forEach((im,k)=>{im.classList.toggle("was",k===a);im.classList.toggle("on",k===i)});its.forEach((it,k)=>it.classList.toggle("on",k===i));a=i};
-  const craftIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(its.indexOf(e.target))}),{rootMargin:"-45% 0px -45% 0px"});
-  its.forEach(it=>craftIO.observe(it));
-}
+/* four stages of one room */
+$$(".stages").forEach(b=>{
+  const C=$$(".cut",b).map(make),lay=p=>C.forEach((s,k)=>{const q=Math.min(1,Math.max(0,p*1.5-k*.25));s.set(1+(s.at((k+1)/4)-1)*q)});
+  if(move){const st={p:0};lay(0);gsap.to(st,{p:1,ease:"none",onUpdate:()=>lay(st.p),scrollTrigger:{trigger:b,start:"top 85%",end:"top 12%",scrub:.6}});addEventListener("resize",()=>{C.forEach(s=>s.measure());lay(st.p)})}
+  else{lay(1);addEventListener("resize",()=>{C.forEach(s=>s.measure());lay(1)})}
+});
 
-/* project filters */
-const fb=$$(".filters button");
-fb.forEach(b=>b.addEventListener("click",()=>{fb.forEach(x=>x.setAttribute("aria-pressed",x===b));const f=b.dataset.f;$$(".pcard").forEach(c=>c.hidden=!(f==="all"||c.dataset.c===f));G&&ScrollTrigger.refresh()}));
+/* project list with a preview */
+const rows=$$(".list>a:not(.lnk)"),pv=$$(".view img");
+rows.forEach((r,i)=>["pointerenter","focus"].forEach(v=>r.addEventListener(v,()=>{rows.forEach((x,k)=>x.classList.toggle("on",k===i));pv.forEach((x,k)=>x.classList.toggle("on",k===i))})));
 
-/* general motion */
-if(anim){
-  $$(".phero h1 .ln>span").forEach((s,i)=>gsap.from(s,{yPercent:110,duration:1.3,ease:"expo.out",delay:.25+i*.1}));
-  $$(".phero .lead,.phero .crumbs,.phero .pmeta,.phero .filters").forEach(el=>gsap.from(el,{opacity:0,y:24,duration:1.1,ease:"power3.out",delay:.55}));
-  $$("[data-r]").forEach(el=>gsap.from(el,{y:50,opacity:0,duration:1.3,ease:"expo.out",scrollTrigger:{trigger:el,start:"top 90%"}}));
-  $$(".banner img,.split .pic img,.svc-detail .pic img,.cta-band img").forEach(im=>gsap.fromTo(im,{yPercent:-8},{yPercent:4,ease:"none",scrollTrigger:{trigger:im.parentElement,start:"top bottom",end:"bottom top",scrub:1}}));
-  $$(".gal figure,.pcard .ph,.svc-detail .pic,.split .pic").forEach(f=>gsap.fromTo(f,{clipPath:"inset(10% 5% 10% 5%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:1.5,ease:"expo.out",scrollTrigger:{trigger:f,start:"top 88%"}}));
-  $$(".dark .ghost").forEach(g=>gsap.fromTo(g,{yPercent:-10,rotate:-4},{yPercent:14,rotate:4,ease:"none",scrollTrigger:{trigger:g.parentElement,start:"top bottom",end:"bottom top",scrub:1}}));
-  $$(".track-line i").forEach(l=>gsap.fromTo(l,{scaleX:0},{scaleX:1,ease:"none",scrollTrigger:{trigger:l,start:"top 85%",end:"top 40%",scrub:1}}));
-  $$(".steps").forEach(s=>gsap.from(s.children,{y:40,opacity:0,duration:1.1,stagger:.12,ease:"power3.out",scrollTrigger:{trigger:s,start:"top 85%"}}));
-  $$(".marq div").forEach(m=>{m.innerHTML+=m.innerHTML;gsap.fromTo(m,{xPercent:0},{xPercent:-50,ease:"none",scrollTrigger:{trigger:m.parentElement,start:"top bottom",end:"bottom top",scrub:1}})});
-  const wmEl=$("footer .wm");wmEl&&gsap.from(wmEl,{yPercent:70,ease:"none",scrollTrigger:{trigger:"footer",start:"top bottom",end:"bottom bottom",scrub:1}});
+/* materials */
+const bs=$$(".strips button"),pick=b=>bs.forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-expanded",x===b)});
+bs.forEach(b=>{b.addEventListener("click",()=>pick(b));b.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")pick(b)})});
+
+/* quiet parallax and counting */
+if(move){
+  [[".echo .a img",7],[".echo .b img",-6],[".end .art img",7],[".story figure",-5]].forEach(([s,d])=>$$(s).forEach(m=>gsap.fromTo(m,{yPercent:-d,scale:m.tagName==="IMG"?1.16:1},{yPercent:d,scale:m.tagName==="IMG"?1.16:1,ease:"none",scrollTrigger:{trigger:m.parentElement,start:"top bottom",end:"bottom top",scrub:true}})));
+  $$("[data-n]").forEach(d=>{const n=+d.dataset.n,o={v:n*.6};ScrollTrigger.create({trigger:d,start:"top 92%",once:true,onEnter:()=>gsap.to(o,{v:n,duration:1.6,ease:"power3.out",onUpdate:()=>{d.textContent=Math.round(o.v)+"+"}})})});
   addEventListener("load",()=>ScrollTrigger.refresh());
+  $$("details").forEach(d=>d.addEventListener("toggle",()=>ScrollTrigger.refresh()));
 }
 
-/* footer wordmark fits the width */
-const wm=$("footer .wm");
-const fit=()=>{if(!wm)return;wm.style.fontSize="100px";wm.style.fontSize=(100*wm.parentElement.clientWidth/wm.scrollWidth*.995).toFixed(1)+"px"};
-fit();addEventListener("resize",fit);document.fonts&&document.fonts.ready.then(()=>{fit();G&&ScrollTrigger.refresh()});
+/* project filter */
+const fb=$$(".filters button"),grid=$(".grid");
+fb.forEach(b=>b.addEventListener("click",()=>{fb.forEach(x=>x.setAttribute("aria-pressed",x===b));const f=b.dataset.f;grid.classList.toggle("f",!!f);$$("a",grid).forEach(a=>a.hidden=!!f&&a.dataset.c!==f);if(G)ScrollTrigger.refresh()}));
+
+/* photo viewer */
+const ph=$$(".gal .row button");
+if(ph.length){
+  const d=document.createElement("dialog"),img=new Image(),ar=$(".ar");let i=0;d.classList.toggle("lo",!!$(".gal.small"));d.setAttribute("aria-label","Photo viewer");
+  const show=k=>{i=(k+ph.length)%ph.length;const s=$("img",ph[i]);img.src=s.getAttribute("src");img.alt=s.alt};
+  const bt=(c,l,fn)=>{const b=document.createElement("button");b.className=c;b.type="button";b.setAttribute("aria-label",l);if(c==="x")b.textContent="Close";else b.append(ar.cloneNode(true));b.addEventListener("click",fn);return b};
+  d.append(img,bt("x","Close",()=>d.close()),bt("p","Previous photo",()=>show(i-1)),bt("n","Next photo",()=>show(i+1)));document.body.append(d);
+  d.addEventListener("click",e=>{if(e.target===d)d.close()});d.addEventListener("close",()=>{if(lenis)lenis.start();ph[i].focus({preventScroll:true})});
+  d.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(i+1);if(e.key==="ArrowLeft")show(i-1)});
+  ph.forEach((b,k)=>b.addEventListener("click",()=>{show(k);d.showModal();if(lenis)lenis.stop()}));
+}
 $$(".yr").forEach(y=>y.textContent=new Date().getFullYear());
 
-/* contact form: no server yet, so the request is handed to WhatsApp or email */
+/* contact form: there is no server yet, so the request is handed to WhatsApp or email */
 const f=$("#enquiry"),done=$("#done");
-if(f){f.addEventListener("submit",e=>{
-  e.preventDefault();if(!f.reportValidity())return;
-  const v=id=>$("#"+id).value.trim(),type=(f.querySelector("input[name=type]:checked")||{}).value||"-";
-  const text=`New consultation request from the website\nName: ${v("name")}\nPhone: ${v("phone")}\nEmail: ${v("email")||"-"}\nProject: ${type}\nArea: ${v("area")||"-"}\n\n${v("msg")}`;
-  const wa="https://wa.me/971555048423?text="+encodeURIComponent(text);
-  const ml="mailto:sadaalrayan@gmail.com?subject="+encodeURIComponent("Consultation request: "+type)+"&body="+encodeURIComponent(text);
-  done.hidden=false;done.replaceChildren();
-  const p=document.createElement("p");const b=document.createElement("b");b.textContent="Thank you. ";p.append(b,"Your request is ready. Choose how to send it and our team will be in touch.");
-  const row=document.createElement("div");
-  [["Send on WhatsApp",wa,"btn"],["Send by email",ml,"btn line"]].forEach(([t,h,c])=>{const a=document.createElement("a");a.className=c;a.href=h;a.textContent=t;if(h.startsWith("http")){a.target="_blank";a.rel="noopener"}row.append(a)});
-  done.append(p,row);
-})}
+if(f)f.addEventListener("submit",e=>{
+  e.preventDefault();const ok=f.checkValidity();f.classList.toggle("bad",!ok);$(".err",f).hidden=ok;if(!ok){$(":invalid:not(fieldset)",f).focus();return}
+  const v=id=>$("#"+id).value.trim(),type=$("input[name=type]:checked",f).value;
+  const text=`Consultation request from the website\nName: ${v("name")}\nPhone: ${v("phone")}\nEmail: ${v("email")||"-"}\nProject: ${type}\nArea: ${v("area")||"-"}\n\n${v("msg")}`;
+  const p=document.createElement("p"),row=document.createElement("div");p.textContent="Your request is ready. Choose how to send it to our team.";
+  [["Send on WhatsApp","https://wa.me/971555048423?text="+encodeURIComponent(text)],["Send by email","mailto:sadaalrayan@gmail.com?subject="+encodeURIComponent("Consultation request: "+type)+"&body="+encodeURIComponent(text)]].forEach(([t,h])=>{const a=document.createElement("a");a.className="btn";a.href=h;a.textContent=t;if(h.startsWith("http")){a.target="_blank";a.rel="noopener"}row.append(a)});
+  done.replaceChildren(p,row);done.hidden=false;
+});
 }
