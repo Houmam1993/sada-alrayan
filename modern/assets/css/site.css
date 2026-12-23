@@ -1,8 +1,8 @@
-/* Sada Alrayan. White rooms, warm light, round corners. */
+/* Sada Alrayan. White rooms, one turquoise from the logo, round corners. */
 @font-face{font-family:Figtree;font-weight:400;src:url(../fonts/figtree-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;font-weight:500;src:url(../fonts/figtree-latin-500-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;font-weight:600;src:url(../fonts/figtree-latin-600-normal.woff2) format("woff2");font-display:swap}
-:root{--ink:#2b1d14;--soft:#6d5a4d;--line:#ecdfd4;--warm:#fdf0e2;--sun:#ffc98a;--r:28px;--rs:18px;--pad:clamp(10px,1vw,18px);--gut:clamp(20px,4vw,76px);--sp:clamp(72px,8.5vw,150px);--ease:cubic-bezier(.22,.7,.12,1)}
+:root{--ink:#2b1d14;--soft:#6d5a4d;--line:#dfe9eb;--warm:#eef8fa;--sun:#35b1cb;--r:28px;--rs:18px;--pad:clamp(10px,1vw,18px);--gut:clamp(20px,4vw,76px);--sp:clamp(72px,8.5vw,150px);--ease:cubic-bezier(.22,.7,.12,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:100px}
 body{font:400 17px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -38,13 +38,13 @@ p{text-wrap:pretty}.wrap{padding-inline:var(--gut);max-width:1760px;margin-inlin
 .hero{padding:calc(var(--pad) + 76px) var(--pad) 0}.hero .box{position:relative;height:calc(100svh - 76px - var(--pad)*2);min-height:460px;max-height:1100px;border-radius:var(--r);overflow:hidden;background:var(--ink);isolation:isolate;touch-action:pan-y}
 .slide{position:absolute;inset:0;visibility:hidden}.slide.on{visibility:visible}
 .pic{position:absolute;inset:0;overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover}
-.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(78deg,rgba(32,18,8,.72),rgba(32,18,8,.34) 42%,rgba(32,18,8,0) 68%),linear-gradient(0deg,rgba(32,18,8,.42),rgba(32,18,8,0) 40%)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(78deg,rgba(32,18,8,.72),rgba(32,18,8,.46) 40%,rgba(32,18,8,0) 70%),linear-gradient(0deg,rgba(32,18,8,.42),rgba(32,18,8,0) 40%)}
 .slide .copy{position:absolute;left:clamp(22px,4vw,76px);bottom:clamp(26px,5.4vh,64px);width:min(54%,820px);color:#fff}
 .slide h1,.slide h2{font-size:clamp(38px,min(5.3vw,10vh),98px);line-height:1.04;letter-spacing:-.035em}
 .slide p{margin:clamp(12px,2vh,22px) 0 clamp(18px,3.2vh,34px);font-size:clamp(17px,1.3vw,21px);line-height:1.5;max-width:25em}
 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .04em .14em 0;margin:-.06em -.04em -.14em 0}.w>span{display:inline-block}
 /* the marked word: a light travels through the letters and stays on */
-.slide em{display:inline-block;color:var(--sun);padding-bottom:.12em;margin-bottom:-.12em;background:linear-gradient(100deg,#fff 0 38%,#fff6e6 46%,#ffb45e 54%,#ffc98a 62% 100%) 0 0/320% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.slide em{display:inline-block;color:var(--sun);padding-bottom:.12em;margin-bottom:-.12em;background:linear-gradient(100deg,#fff 0 38%,#e9fafd 46%,#8fe0f0 54%,#35b1cb 62% 100%) 0 0/320% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .slide.on em{animation:lit 1.7s .55s cubic-bezier(.5,0,.15,1) both}@keyframes lit{from{background-position:0 0}to{background-position:100% 0}}
 .thumbs{position:absolute;right:clamp(14px,1.6vw,28px);bottom:clamp(14px,1.6vw,28px);z-index:999;display:flex;align-items:flex-end;gap:10px}
 .th{position:relative;width:clamp(76px,8.4vw,150px);aspect-ratio:4/3;border:2px solid rgba(255,255,255,.75);border-radius:16px;overflow:hidden;cursor:pointer;background:none;transition:transform .45s var(--ease),border-color .3s}.th img{width:100%;height:100%;object-fit:cover}.th:hover{transform:translateY(-5px)}.th.on{border-color:#fff}
@@ -56,7 +56,7 @@ p{text-wrap:pretty}.wrap{padding-inline:var(--gut);max-width:1760px;margin-inlin
 .intro{padding-block:var(--sp);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:34px clamp(40px,7vw,130px);align-items:end}
 .intro h2{font-size:clamp(40px,5.7vw,104px);letter-spacing:-.04em;line-height:1.03}.intro p{font-size:clamp(17px,1.25vw,20px);max-width:32em}.intro p+p{margin-top:1em}
 .intro em{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:.1em}
-.stone{color:#4b3a31;background-image:url(../img/word-stone.webp);background-size:cover;background-position:40% 50%}.timber{color:#7d4a28;background-image:url(../img/word-timber.webp);background-size:cover}.light{color:#c06d1d;background-image:linear-gradient(100deg,#b85f13,#f0a040 55%,#c9731d)}
+.stone{color:#4b3a31;background-image:url(../img/word-stone.webp);background-size:cover;background-position:40% 50%}.timber{color:#7d4a28;background-image:url(../img/word-timber.webp);background-size:cover}.light{color:#35b1cb;background-image:linear-gradient(100deg,#0f94b0,#35b1cb 60%)}
 .figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:16px;margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}.figs div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.figs dd{font-weight:600;font-size:clamp(28px,2.4vw,42px);letter-spacing:-.03em;line-height:1.2}.figs dt{color:var(--soft);font-size:15px;line-height:1.4}
 
 /* project tiles */
@@ -106,7 +106,7 @@ footer{padding:clamp(50px,5vw,90px) 0 44px}footer .wrap{display:grid;grid-templa
 
 @media(max-width:1100px){.bar nav,.do{display:none}.burger{display:block}.does,.panel{grid-template-columns:minmax(0,1fr)}.show{display:none}.side{margin:var(--pad);min-height:380px}.how ol,.trades dl{grid-template-columns:1fr 1fr}}
 @media(max-width:800px),(max-aspect-ratio:1/1){
-  .slide .copy{width:auto;right:22px;bottom:clamp(104px,16vh,190px)}.pic::after{background:linear-gradient(0deg,rgba(32,18,8,.88) 8%,rgba(32,18,8,.5) 44%,rgba(32,18,8,0) 74%)}
+  .slide .copy{width:auto;right:22px;bottom:clamp(104px,16vh,190px)}.pic::after{background:linear-gradient(0deg,rgba(32,18,8,.88) 8%,rgba(32,18,8,.68) 46%,rgba(32,18,8,0) 80%)}
   .slide h1,.slide h2{font-size:clamp(36px,10.4vw,84px)}
   .thumbs{left:22px;right:22px;bottom:22px}.th{flex:1;width:auto;height:clamp(56px,9vh,110px);aspect-ratio:auto}.hold{order:5;flex:none;align-self:center}
 }
