@@ -77,10 +77,10 @@ p{text-wrap:pretty}
 .room{display:block;position:relative;overflow:hidden}
 .doors .room img{position:absolute;left:50%;top:0;height:100%;width:max(100%,38vw);max-width:none;transform:translateX(-50%);object-fit:cover}
 .doors .room::after,.grid .room::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#a5a29a,#b4b1a9) 0 0/100% 10px no-repeat,linear-gradient(90deg,#b9b6ae,#cdcac3) 0 0/12px 100% no-repeat}
-.doors .cap{height:118px;padding-top:20px;white-space:nowrap}
-.cap b{display:block;font-size:19px;line-height:1.35}.cap i{display:block;color:var(--soft);font-size:16px;line-height:1.45}
+.doors .cap{overflow:hidden;text-overflow:ellipsis;transition:opacity .3s;height:118px;padding-top:20px;white-space:nowrap}
+.doors .cap>*{overflow:hidden;text-overflow:ellipsis}.cap b{display:block;font-size:19px;line-height:1.35}.cap i{display:block;color:var(--soft);font-size:16px;line-height:1.45}
 .rooms::after{content:"";position:absolute;left:0;right:0;bottom:0;height:118px;background:linear-gradient(180deg,#c3c0b9,#cfcdc6 9%,#d6d4ce)}
-@media(hover:hover) and (min-width:801px){.doors:hover a{flex-grow:.82}.doors a:hover,.doors a:focus-visible{flex-grow:2.9}}
+@media(hover:hover) and (min-width:801px){.doors:hover a{flex-grow:.82}.doors a:hover,.doors a:focus-visible{flex-grow:2.9}.doors:hover a:not(:hover) .cap{opacity:0}}
 
 /* a hall: words on the wall, one doorway beside them */
 .hall{position:relative;background:var(--wall);height:min(86vh,860px);overflow:hidden}
