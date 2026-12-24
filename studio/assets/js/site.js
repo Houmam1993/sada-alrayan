@@ -6,10 +6,10 @@ let lenis=null;
 if(move){gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
   if(window.Lenis){lenis=new Lenis({lerp:.1});lenis.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}}
 
-/* header: clear over the full-screen photo, coloured afterwards; steps aside while reading down, returns on the way up */
+/* header: steps aside while reading down, returns on the way up */
 const head=$(".top"),scene=$(".scene");let last=scrollY;
-const onScroll=()=>{const y=scrollY;head.classList.toggle("clear",!!scene&&y<scene.offsetHeight-head.offsetHeight-4);if(Math.abs(y-last)>4){head.classList.toggle("hide",y>last&&y>120);last=y}};
-addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();
+const onScroll=()=>{const y=scrollY;head.classList.toggle("solid",y>10);if(Math.abs(y-last)>4){head.classList.toggle("hide",y>last&&y>120);last=y}};
+addEventListener("scroll",onScroll,{passive:true});onScroll();
 const burger=$(".burger"),menu=o=>{root.classList.toggle("menu",o);burger.setAttribute("aria-expanded",o);if(lenis)o?lenis.stop():lenis.start()};
 burger.addEventListener("click",()=>menu(!root.classList.contains("menu")));
 addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
