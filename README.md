@@ -25,7 +25,15 @@ Plain HTML, CSS and JavaScript, plus one small PHP file that emails the consulta
 
 After that, every push to `main` updates the website by itself.
 
-Without Git: upload everything inside `public/` to `public_html` with the File Manager. Include the hidden file `.htaccess`.
+### Without Git (needed while you manage a client's account, where Hostinger turns GitHub off)
+
+1. Make a ZIP of everything inside `public/` (the files, not the folder), including the hidden file `.htaccess`.
+2. In hPanel open **Websites > Manage > File Manager > public_html** and upload the ZIP there.
+3. Right-click the ZIP, choose **Extract to > Here, replacing existing files**, then **Extract and replace**.
+4. Delete the ZIP.
+
+If the website does not exist yet: **Add website > PHP/HTML** (not "Web app"), choose the domain, then **Upload website files**.
+Repeat steps 1 to 4 for every update.
 
 ## The consultation form
 
