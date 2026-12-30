@@ -1,0 +1,5 @@
+# photos only: nothing in this folder may run
+<FilesMatch "(?i)\.(?!webp$)[^.]*$">
+  Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI

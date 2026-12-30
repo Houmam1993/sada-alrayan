@@ -1,0 +1,631 @@
+{
+ "company": {
+  "name": "Sada Alrayan",
+  "legal": "Sada Alrayan Technical Works LLC",
+  "phone": "04 357 9987",
+  "whatsapp": "055 504 8423",
+  "email": "moayad@sadadecor.com",
+  "address": "Sultan Business Center, Office 406, Oud Metha, Dubai, UAE",
+  "map_search": "Sultan Business Center, Oud Metha, Dubai",
+  "instagram": "https://www.instagram.com/sadaalrayan_decor/",
+  "form_to": "moayad@sadadecor.com"
+ },
+ "common": {
+  "cta": "Request a consultation",
+  "wa_label": "WhatsApp",
+  "wa_message": "Hello Sada Alrayan, I would like to ask about a project.",
+  "wa_project": "Hello Sada Alrayan, I saw {project} on your website and would like something similar.",
+  "menu": {
+   "home": "Home",
+   "projects": "Projects",
+   "services": "Services",
+   "about": "About",
+   "contact": "Contact"
+  },
+  "project_ask": "About the project",
+  "next_project": "Next project",
+  "view_project": "View project",
+  "view_projects": "View projects",
+  "figures": [
+   {
+    "value": "550+",
+    "label": "projects delivered"
+   },
+   {
+    "value": "40+",
+    "label": "specialists on the team"
+   },
+   {
+    "value": "2014",
+    "label": "working in the UAE since"
+   }
+  ],
+  "map_caption": "Selected projects in Dubai and Sharjah"
+ },
+ "form": {
+  "label": "Contact",
+  "title": "Request a consultation",
+  "text": "Leave your number and we will call you to arrange a visit. If it is easier, message us.",
+  "types": [
+   "Villa",
+   "Apartment",
+   "Office",
+   "Retail or showroom",
+   "Hospitality",
+   "Other"
+  ],
+  "button": "Send request",
+  "note": "We use your details only to answer you.",
+  "thanks_title": "Thank you, {name}.",
+  "thanks_text": "Your request is with our team and we will call you soon. If you need a faster answer, message us."
+ },
+ "trades": {
+  "label": "Our trades",
+  "title": "Every trade, one site team",
+  "text": "From the first joinery drawing to the last light fitting.",
+  "items": [
+   {
+    "icon": "joinery",
+    "title": "Carpentry and joinery",
+    "text": "Wall panels, wardrobes, kitchens and storage."
+   },
+   {
+    "icon": "stone",
+    "title": "Marble and tiling",
+    "text": "Sourcing, vein matching and installation."
+   },
+   {
+    "icon": "ceiling",
+    "title": "Decorative ceilings",
+    "text": "Gypsum ceilings with hidden light troughs."
+   },
+   {
+    "icon": "cladding",
+    "title": "Cladding and partitions",
+    "text": "Fluted panels, upholstery, glass and stone."
+   },
+   {
+    "icon": "lamp",
+    "title": "Lighting design",
+    "text": "Architectural and decorative lighting."
+   },
+   {
+    "icon": "sofa",
+    "title": "Furniture and decor",
+    "text": "Selection, supply and styling."
+   },
+   {
+    "icon": "garden",
+    "title": "Landscape and pools",
+    "text": "Gardens, hardscape and pool works."
+   },
+   {
+    "icon": "document",
+    "title": "Drawings and approvals",
+    "text": "Shop drawings and Dubai authority approvals."
+   }
+  ]
+ },
+ "steps": {
+  "label": "How it works",
+  "title": "Four steps, one team",
+  "items": [
+   {
+    "title": "Survey",
+    "text": "We measure and study the space, then plan layouts that work and feel balanced."
+   },
+   {
+    "title": "3D design",
+    "text": "Realistic visuals let you walk through every room and refine it before work starts."
+   },
+   {
+    "title": "Drawings and approvals",
+    "text": "We prepare precise shop drawings and manage the Dubai authority approvals."
+   },
+   {
+    "title": "Build and handover",
+    "text": "Our craftsmen build it, our engineers supervise it, and you receive a finished space."
+   }
+  ]
+ },
+ "home": {
+  "seo": {
+   "title": "Sada Alrayan | Interior Fit-out and Turnkey Contractor in Dubai",
+   "text": "Sada Alrayan designs and builds interiors for villas, apartments, offices and showrooms in Dubai. One team from the first drawing to the handover, since 2014."
+  },
+  "slides": [
+   {
+    "photo": "038",
+    "focus": "50% 50%",
+    "label": "Residential",
+    "title": "The Nest | Living Hall",
+    "alt": "Double-height living hall at The Nest, Al Barari",
+    "project": "the-nest-al-barari"
+   },
+   {
+    "photo": "074",
+    "focus": "58% 50%",
+    "label": "Residential",
+    "title": "Villa 2308 | Dining Room",
+    "alt": "Dining room in Villa 2308, Jumeirah Islands",
+    "project": "villa-2308-jumeirah-islands"
+   },
+   {
+    "photo": "065",
+    "focus": "66% 50%",
+    "label": "Residential",
+    "title": "Villa 2308 | Marble Kitchen",
+    "alt": "Kitchen with a marble island in Villa 2308",
+    "project": "villa-2308-jumeirah-islands"
+   },
+   {
+    "photo": "045",
+    "focus": "38% 50%",
+    "label": "Residential",
+    "title": "The Nest | Dining and Stair",
+    "alt": "Dining area and lit staircase at The Nest",
+    "project": "the-nest-al-barari"
+   }
+  ],
+  "about": {
+   "show": true,
+   "label": "Interior fit-out company in Dubai · Since 2014",
+   "title": "What you approve is what we build",
+   "text": "Sada Alrayan designs and builds interiors for villas, apartments, offices and showrooms. You deal with one team, from the first drawing to the handover.\nOur 3D designers and site engineers work side by side, so every design is realistic before work starts. The same team manages the approvals and every trade on site.",
+   "button": "More about us"
+  },
+  "services": {
+   "show": true,
+   "title": "What we do",
+   "link": "Discover"
+  },
+  "wide": {
+   "show": true,
+   "photo": "042"
+  },
+  "trades": {
+   "show": true,
+   "button": "See all services"
+  },
+  "panels": {
+   "show": true,
+   "items": [
+    {
+     "photo": "049",
+     "focus": "50% 50%",
+     "title": "Residential",
+     "text": "Villas and apartments",
+     "link": "projects:Residential"
+    },
+    {
+     "photo": "134",
+     "focus": "50% 50%",
+     "title": "Commercial",
+     "text": "Offices, showrooms and salons",
+     "link": "projects:Commercial"
+    },
+    {
+     "photo": "165",
+     "focus": "50% 30%",
+     "title": "Bespoke Pieces",
+     "text": "Lighting made for one room",
+     "link": "project:custom-chandelier"
+    }
+   ]
+  },
+  "recent": {
+   "show": true,
+   "label": "Recent projects",
+   "title": "Finished and handed over",
+   "button": "View all projects",
+   "items": [
+    {
+     "project": "the-nest-al-barari",
+     "photo": "045"
+    },
+    {
+     "project": "villa-2308-jumeirah-islands",
+     "photo": "075"
+    },
+    {
+     "project": "villa-208-dubai-hills",
+     "photo": "087"
+    },
+    {
+     "project": "al-jasmi-residence",
+     "photo": "151"
+    },
+    {
+     "project": "tango-media",
+     "photo": "125"
+    },
+    {
+     "project": "acc-fountain-views",
+     "photo": "136"
+    },
+    {
+     "project": "beauty-base-salon",
+     "photo": "120"
+    },
+    {
+     "project": "luxury-plus-motor-works",
+     "photo": "115"
+    },
+    {
+     "project": "custom-chandelier",
+     "photo": "166"
+    }
+   ]
+  }
+ },
+ "projects_page": {
+  "seo": {
+   "title": "Projects | Villa and Commercial Fit-outs in Dubai | Sada Alrayan",
+   "text": "Completed fit-out projects by Sada Alrayan: villas in Al Barari, Jumeirah Islands and Dubai Hills, showrooms, salons and offices across Dubai."
+  },
+  "label": "Projects",
+  "title": "Finished interiors in Dubai and Sharjah",
+  "text": "Villas, bedroom suites, offices, showrooms and salons. Open a project to see the photos and what we did.",
+  "all": "All"
+ },
+ "services_page": {
+  "seo": {
+   "title": "Fit-out Services in Dubai | Villas, Offices, Commercial | Sada Alrayan",
+   "text": "Interior fit-out and turnkey, office renovation, commercial interiors and special projects in Dubai. Joinery, marble, ceilings, lighting and furnishing by one team."
+  },
+  "label": "Services",
+  "title": "Interior fit-out services in Dubai and the UAE",
+  "text": "From an empty shell to a finished interior, with one contract and one team.",
+  "show_trades": true,
+  "show_steps": true
+ },
+ "about": {
+  "seo": {
+   "title": "About Sada Alrayan | Interior Fit-out Company in Dubai",
+   "text": "Founded in the UAE in 2014, Sada Alrayan is a fit-out company combining 3D design, engineering drawings and high-end execution for villas, offices and commercial spaces."
+  },
+  "label": "About Sada Alrayan",
+  "title": "Interior fit-out in Dubai, since 2014",
+  "story": {
+   "title": "Turning lines on paper into rooms",
+   "text": "The name Sada Alrayan comes from the idea of harmony: turning lines on paper into rooms you can walk through.\nOur 3D designers and site engineers sit in the same team, so every design is realistic before work starts.\nWe work across the UAE for luxury villas, apartments, offices, retail and showrooms, hotels and restaurants, healthcare and wellness, education and government."
+  },
+  "wide": {
+   "show": true,
+   "photo": "038"
+  },
+  "show_steps": true,
+  "map": {
+   "show": true,
+   "label": "Where we work",
+   "title": "Homes and businesses across Dubai and Sharjah",
+   "text": "Choose a place on the map to see the project we finished there.",
+   "button": "View all projects"
+  }
+ },
+ "contact": {
+  "seo": {
+   "title": "Request a Consultation | Sada Alrayan, Dubai Fit-out Contractor",
+   "text": "Request a consultation and site visit with Sada Alrayan in Dubai. Call {phone}, WhatsApp {whatsapp}, or send your project details."
+  }
+ },
+ "privacy": {
+  "seo": {
+   "title": "Privacy | Sada Alrayan",
+   "text": "How Sada Alrayan Technical Works LLC uses the details you send through this website."
+  },
+  "label": "Privacy",
+  "title": "How we use your details",
+  "text": "This page covers the website sadadecor.com, run by Sada Alrayan Technical Works LLC.",
+  "items": [
+   {
+    "title": "What we receive",
+    "text": "When you send the consultation form we receive your name, your phone number, the type of project and your message. The form sends them to our team by email."
+   },
+   {
+    "title": "What we do with it",
+    "text": "We use your details to call you, arrange a visit and prepare an offer. We do not sell them or use them for advertising."
+   },
+   {
+    "title": "What the website stores",
+    "text": "This website sets no cookies of its own and uses no visitor tracking. Our hosting company keeps normal technical records, such as the address of your device, to run the website and protect it.\nTo limit unwanted messages, the form notes for a short time, in a scrambled form, which device address sent a request."
+   },
+   {
+    "title": "Other services",
+    "text": "If you write to us on WhatsApp, open our Instagram page or open our office on Google Maps, the rules of those companies apply there."
+   },
+   {
+    "title": "Your choice",
+    "text": "You can ask us what we hold about you, or ask us to correct or delete it. Write to {email} or call {phone}."
+   }
+  ]
+ },
+ "thanks": {
+  "label": "Request sent",
+  "title": "Thank you. We will call you soon.",
+  "text": "If you need a faster answer, send us a message on WhatsApp."
+ },
+ "notfound": {
+  "label": "Page not found",
+  "title": "This page is not here",
+  "text": "It may have moved. Try the projects, or go back to the home page."
+ },
+ "services": [
+  {
+   "id": "fit-out",
+   "title": "Interior fit-out and turnkey",
+   "one": "Villas and apartments, from shell to finished home.",
+   "text": "We turn shell spaces into finished, high-end interiors. Joinery, custom finishes and MEP are managed together, so every detail is built as it was drawn, with one team accountable from start to finish.",
+   "photo": "042"
+  },
+  {
+   "id": "renovation",
+   "title": "Office renovation",
+   "one": "New layouts and finishes for working offices.",
+   "text": "We bring existing offices up to date with layouts that fit how your team works today, modern finishes and careful phasing to keep disruption to your business low.",
+   "photo": "125"
+  },
+  {
+   "id": "commercial",
+   "title": "Commercial interiors",
+   "one": "Showrooms, salons, lobbies and restaurants.",
+   "text": "Showrooms, salons, lobbies and restaurants built as a physical extension of your brand, planned around how customers move and what they should remember.",
+   "photo": "136"
+  },
+  {
+   "id": "special",
+   "title": "Special projects",
+   "one": "Pavilions, restoration and custom lighting.",
+   "text": "Pavilions, heritage restoration and one-off installations that need technical expertise as much as craftsmanship.",
+   "photo": "166"
+  }
+ ],
+ "projects": [
+  {
+   "id": "the-nest-al-barari",
+   "show": true,
+   "title": "The Nest, Villa A06",
+   "location": "Al Barari, Dubai",
+   "year": "2024–25",
+   "category": "Residential",
+   "work": "Interior fit-out, carpentry and FF&E",
+   "credits": "Interior design by Morph, executed by Sada Alrayan",
+   "summary": "Quiet luxury for a double-height villa: veneered joinery, vein-matched marble and layered light.",
+   "text": "A double-height villa in The Nest, finished as a retreat of quiet luxury. We built bespoke veneered wall panels and integrated storage, sourced and vein-matched rare marble for floors and feature walls, selected and supplied the furniture and decor, and installed a layered lighting scheme that warms the rooms from day to night.",
+   "photos": [
+    "045",
+    "038",
+    "042",
+    "049",
+    "047",
+    "041"
+   ],
+   "big": true,
+   "map": {
+    "show": true,
+    "x": 392.7,
+    "y": 450.8,
+    "label": "Al Barari",
+    "side": "right"
+   }
+  },
+  {
+   "id": "villa-2308-jumeirah-islands",
+   "show": true,
+   "title": "Villa 2308",
+   "location": "Jumeirah Islands, Dubai",
+   "year": "",
+   "category": "Residential",
+   "work": "Full interior design and turnkey fit-out",
+   "credits": "Design and build by Sada Alrayan",
+   "summary": "A turnkey villa, from first sketch to handover: glass, timber, marble and light.",
+   "text": "A turnkey mandate covering the whole project, from the first conceptual sketches to the final handover: carpentry, gypsum, lighting, marble and furnishing. Tinted-glass wardrobes and upholstered wall panels in the bedrooms, natural marble with dark timber in the kitchen, and backlit marble bathrooms.",
+   "photos": [
+    "074",
+    "075",
+    "065",
+    "056",
+    "061",
+    "062",
+    "057",
+    "076",
+    "060",
+    "070",
+    "066",
+    "055",
+    "069"
+   ],
+   "big": true,
+   "map": {
+    "show": true,
+    "x": 168.5,
+    "y": 508.2,
+    "label": "Jumeirah Islands",
+    "side": "left"
+   }
+  },
+  {
+   "id": "villa-208-dubai-hills",
+   "show": true,
+   "title": "Villa 208",
+   "location": "Dubai Hills",
+   "year": "2023",
+   "category": "Residential",
+   "work": "Interiors, ceilings, landscape and pool",
+   "credits": "Fit-out by Sada Alrayan",
+   "summary": "Upholstered walls, crystal light, sculpted ceilings and a new garden with pool.",
+   "text": "Upholstered bedroom walls, crystal lighting and open timber shelving inside; walnut and vein-cut grey marble in the bathrooms; sculpted gypsum ceilings with hidden light troughs; and outside, a landscaped garden with a new pool.",
+   "photos": [
+    "087",
+    "086",
+    "088",
+    "089",
+    "090",
+    "091",
+    "094",
+    "095"
+   ],
+   "big": false,
+   "map": {
+    "show": true,
+    "x": 293.9,
+    "y": 435.4,
+    "label": "Dubai Hills",
+    "side": "left"
+   }
+  },
+  {
+   "id": "al-jasmi-residence",
+   "show": true,
+   "title": "Al Jasmi Residence",
+   "location": "Sharjah",
+   "year": "2022",
+   "category": "Residential",
+   "work": "Bedroom suites",
+   "credits": "Fit-out by Sada Alrayan",
+   "summary": "Upholstered headboards, linear textures and crystal accents.",
+   "text": "Custom upholstered headboards, intricate linear wall textures and crystal accents for a set of calm, luxurious bedroom suites.",
+   "photos": [
+    "151",
+    "156",
+    "161",
+    "159",
+    "154",
+    "155"
+   ],
+   "big": false,
+   "map": {
+    "show": true,
+    "x": 508.0,
+    "y": 103.6,
+    "label": "Sharjah",
+    "side": "right"
+   }
+  },
+  {
+   "id": "tango-media",
+   "show": true,
+   "title": "Tango Media",
+   "location": "City Tower 2, Dubai",
+   "year": "2019",
+   "category": "Commercial",
+   "work": "Office fit-out",
+   "credits": "Fit-out by Sada Alrayan",
+   "summary": "Raw concrete, warm timber and greenery for a creative office.",
+   "text": "An industrial workspace where raw concrete textures meet warm natural timber and vertical greenery, with bespoke storage walls, designed to inspire innovation.",
+   "photos": [
+    "125",
+    "124",
+    "126",
+    "130",
+    "131"
+   ],
+   "big": false,
+   "map": {
+    "show": true,
+    "x": 330.6,
+    "y": 277.2,
+    "label": "City Tower 2",
+    "side": "left"
+   }
+  },
+  {
+   "id": "acc-fountain-views",
+   "show": true,
+   "title": "ACC Fountain Views",
+   "location": "Dubai Boulevard",
+   "year": "2019",
+   "category": "Commercial",
+   "work": "Lobby fit-out",
+   "credits": "Fit-out by Sada Alrayan",
+   "summary": "High ceilings and polished marble in Downtown Dubai.",
+   "text": "In the heart of Downtown Dubai, a premium fit-out where architectural grandeur meets high-end finishes: majestic high ceilings, polished marble and planted lounges.",
+   "photos": [
+    "134",
+    "135",
+    "136"
+   ],
+   "big": false,
+   "map": {
+    "show": true,
+    "x": 324.3,
+    "y": 319.2,
+    "label": "Dubai Boulevard",
+    "side": "right"
+   }
+  },
+  {
+   "id": "beauty-base-salon",
+   "show": true,
+   "title": "Beauty Base Salon",
+   "location": "Al Jaddaf, Dubai",
+   "year": "2022",
+   "category": "Commercial",
+   "work": "Salon fit-out",
+   "credits": "Fit-out by Sada Alrayan",
+   "summary": "Soft pink finishes and fluted panels for a calm salon.",
+   "text": "Soft pink finishes, modern fluted wall panels and sculpted lighting, creating a calm and polished salon.",
+   "photos": [
+    "119",
+    "120",
+    "121"
+   ],
+   "big": false,
+   "map": {
+    "show": true,
+    "x": 401.6,
+    "y": 285.6,
+    "label": "Al Jaddaf",
+    "side": "right"
+   }
+  },
+  {
+   "id": "luxury-plus-motor-works",
+   "show": true,
+   "title": "Luxury Plus Motor Works",
+   "location": "Al Quoz, Dubai",
+   "year": "2023",
+   "category": "Commercial",
+   "work": "Car showroom fit-out",
+   "credits": "Fit-out by Sada Alrayan",
+   "summary": "A car showroom staged like a gallery.",
+   "text": "An automotive showroom staged like a gallery, with high-gloss reflective flooring, sleek linear lighting that traces every curve, and a timber-clad stair up to the offices.",
+   "photos": [
+    "115",
+    "114"
+   ],
+   "big": false,
+   "map": {
+    "show": true,
+    "x": 268.6,
+    "y": 392.0,
+    "label": "Al Quoz",
+    "side": "left"
+   }
+  },
+  {
+   "id": "custom-chandelier",
+   "show": true,
+   "title": "Custom Chandelier",
+   "location": "Private villa, Dubai",
+   "year": "",
+   "category": "Residential",
+   "work": "Bespoke lighting installation",
+   "credits": "Supply and installation by Sada Alrayan",
+   "summary": "Crystal chandeliers made for a double-height void.",
+   "text": "Grand crystal-style chandeliers made for the space, then supplied, hung and balanced over a double-height void.",
+   "photos": [
+    "166",
+    "165"
+   ],
+   "big": false,
+   "map": {
+    "show": false,
+    "x": 0,
+    "y": 0,
+    "label": "",
+    "side": "right"
+   }
+  }
+ ]
+}

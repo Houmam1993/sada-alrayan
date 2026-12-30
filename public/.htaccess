@@ -1,7 +1,6 @@
 # Settings for Hostinger (LiteSpeed / Apache)
 Options -Indexes
-DirectoryIndex index.html
-ErrorDocument 404 /404.html
+DirectoryIndex index.php
 AddDefaultCharset utf-8
 
 <IfModule mod_rewrite.c>
@@ -17,6 +16,14 @@ AddDefaultCharset utf-8
   # /projects/index.html is /projects/, and /index.html is /
   RewriteCond %{THE_REQUEST} \s/(.*/)?index\.html[\s?]
   RewriteRule ^(.*/)?index\.html$ https://%{HTTP_HOST}/$1 [R=301,L]
+  # closed folder with the code of the website
+  RewriteRule ^app(/|$) - [F,L]
+  # every page is built by index.php, also where a file of the earlier version is still in the folder
+  RewriteRule ^$ index.php [L]
+  RewriteRule ^(projects/?|[^/]+\.html|projects/[^/]+\.html|robots\.txt|sitemap\.xml)$ index.php [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [L]
 </IfModule>
 
 <IfModule mod_mime.c>
@@ -30,10 +37,7 @@ AddDefaultCharset utf-8
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # pages are checked for changes on every visit; the design files carry a version in their address, so they can be kept
-  <FilesMatch "\.html$">
-    Header set Cache-Control "no-cache"
-  </FilesMatch>
+  # the design files carry a version in their address, so browsers can keep them
   <FilesMatch "\.(css|js|woff2)$">
     Header set Cache-Control "public, max-age=31536000"
   </FilesMatch>

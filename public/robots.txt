@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://sadadecor.com/sitemap.xml

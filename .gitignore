@@ -1,2 +1,6 @@
 __pycache__/
 .DS_Store
+/public/uploads/*
+!/public/uploads/.htaccess
+/public/app/data/
+sada-data/

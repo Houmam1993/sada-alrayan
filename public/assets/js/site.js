@@ -97,7 +97,7 @@ if(f){
     busy=true;button.setAttribute("aria-busy",true);done.hidden=true;let sent=false;
     try{const r=await fetch(f.action,{method:"POST",body:new FormData(f),headers:{Accept:"application/json"},signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined});sent=r.ok&&(await r.json()).ok===true}catch(_){}
     busy=false;button.removeAttribute("aria-busy");
-    if(sent){say("Thank you, "+v("name")+".","Your request is with our team and we will call you soon. If you need a faster answer, message us.",[["Open WhatsApp",chat("Hello Sada Alrayan, I just sent a request on your website. My name is "+v("name")+".")]]);["name","phone","msg"].forEach(i=>$("#"+i).value="");return}
+    if(sent){say(f.dataset.ok.replace("{name}",v("name")),f.dataset.next,[["Open WhatsApp",chat("Hello Sada Alrayan, I just sent a request on your website. My name is "+v("name")+".")]]);["name","phone","msg"].forEach(i=>$("#"+i).value="");return}
     const text=`Consultation request from the website\nName: ${v("name")}\nPhone: ${v("phone")}\nProject: ${v("type")}${like?"\nLiked: "+like:""}${v("msg")?"\n\n"+v("msg"):""}`;
     say("One more step","We could not send it from here. Your request is written and ready: choose how to send it.",[["Send on WhatsApp",chat(text)],["Send by email",`mailto:${f.dataset.mail}?subject=`+encodeURIComponent("Consultation request: "+v("type"))+"&body="+encodeURIComponent(text)]]);
   });

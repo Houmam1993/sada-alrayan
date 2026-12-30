@@ -1,61 +1,47 @@
 # Sada Alrayan website
 
-The website of Sada Alrayan Technical Works LLC, Dubai, for **sadadecor.com**.
-Plain HTML, CSS and JavaScript, plus one small PHP file that emails the consultation form. No database, and nothing to install on the server.
+The website of Sada Alrayan Technical Works LLC, live at **https://sadadecor.com**, with an admin panel at **/admin**.
+Plain PHP 8.1 or newer, no database and nothing to install. The hosting needs PHP's usual `gd` and `mbstring` extensions.
 
-| Folder | What it is |
+| Path | What it is |
 |---|---|
-| `public/` | **The finished website. This is the only folder Hostinger needs.** |
-| `source/` | The texts, project list and page templates that build `public/`. |
-| `assets/signature/` | Pictures used by the company's email signature. Emails already sent load them from GitHub Pages, so never rename or delete them, and keep GitHub Pages on. |
-| `index.html`, `studio/` | Forward the GitHub preview address to `public/`. |
+| `public/` | **The website. Its contents go into `public_html` on Hostinger.** |
+| `public/index.php` | Starts every page. |
+| `public/app/` | The code: `render.php` draws the pages, `schema.php` lists what can be edited, `content.json` holds the first version of all texts. Closed to visitors. |
+| `public/admin/` | The admin panel. |
+| `public/uploads/` | Photos added in the admin panel (on the server only). |
+| `public/send.php` | Emails the consultation form. |
+| `assets/signature/` | Pictures of the company's email signature. Emails already sent load them from GitHub Pages, so never rename or delete them, and keep GitHub Pages on. |
+| `index.html`, `studio/` | Forward old preview links to the live website. |
 
-## Put it online with Hostinger
+## Where the client's changes are kept
 
-1. In hPanel open **Websites**, then **Manage** next to sadadecor.com.
-2. If that website already has files you want to keep, download a backup first. A deployment replaces what is in the folder.
-3. Open **Advanced > Git**, choose **Connect with GitHub**, and allow access to `sada-alrayan`.
-4. Use these settings and press **Deploy**:
-   - Branch: `main`
-   - Source directory: `public`
-   - Root directory: `public_html`
-5. In **Security > SSL**, check that the certificate for sadadecor.com is active.
-6. In **Advanced > PHP Configuration**, choose PHP 8.1 or newer.
-7. Open the website, send one test request with the form, and check that the email arrives (look in spam as well).
+In the folder `sada-data`, beside `public_html` on the server: the published content, 60 earlier versions, the accounts and the list of uploaded photos.
+It is made by itself on the first visit. Visitors cannot reach it, and uploading a new version of the website does not touch it.
+**For a backup, download `sada-data` and `public_html/uploads`.** Never put either of them in this repository.
 
-After that, every push to `main` updates the website by itself.
+Once something has been published in the panel, changes to `content.json` no longer show on the website. Edit texts in the panel.
 
-### Without Git (needed while you manage a client's account, where Hostinger turns GitHub off)
+## Put a new version online
 
-1. Make a ZIP of everything inside `public/` (the files, not the folder), including the hidden file `.htaccess`.
-2. In hPanel open **Websites > Manage > File Manager > public_html** and upload the ZIP there.
-3. Right-click the ZIP, choose **Extract to > Here, replacing existing files**, then **Extract and replace**.
+GitHub deployment is switched off in Hostinger while managing a client's account, so upload a ZIP:
+
+1. Make a ZIP of everything inside `public/` (the files, not the folder), including the hidden `.htaccess` files.
+2. In hPanel open **Websites > Manage > File Manager > public_html** and upload it.
+3. Right-click it, choose **Extract to > Here, replacing existing files**, then **Extract and replace**.
 4. Delete the ZIP.
 
-If the website does not exist yet: **Add website > PHP/HTML** (not "Web app"), choose the domain, then **Upload website files**.
-Repeat steps 1 to 4 for every update.
+## Set up the admin panel (once)
 
-## The consultation form
+1. Open sadadecor.com/admin. This writes a setup code to `sada-data/setup-code.txt`.
+2. Open that file in the File Manager, and type the code in the form with your name, email and a password.
+3. Add the client under **People**.
 
-`public/send.php` emails each request. The first lines hold the two addresses:
+If the owner forgets the password: rename `sada-data/users.json` in the File Manager, and set up the panel again. The content stays.
 
-- `MAIL_TO`: who receives the requests.
-- `MAIL_FROM`: must be a real mailbox on sadadecor.com, or the emails may be refused or marked as spam.
+## Email
 
-If an email cannot be sent, the visitor is offered WhatsApp and email with the request already written, so it is not lost.
-
-## Change a text, a project or a photo
-
-1. Edit `source/content.py` (projects, services) or `source/build.py` (page texts, phone, email, address, domain).
-2. Photos live in `public/assets/img/` as `name.webp`, with a 720 pixel wide copy `name-s.webp`. Add the size of a new photo to `source/photo-sizes.json`.
-3. Run `python3 source/build.py`. It needs Python 3 only.
-4. Commit and push.
-
-The look is in `public/assets/css/site.css`, the movement in `public/assets/js/site.js`. Do not edit the HTML files in `public/` by hand: the next build replaces them.
-
-## See it on your computer
-
-`php -S localhost:8000 -t public`, then open http://localhost:8000. Emails are only sent on the real server.
+Requests go to the address under **Company details** in the panel. They are sent from `MAIL_FROM` in `public/app/lib.php`, which must be a real mailbox on sadadecor.com.
 
 ## Earlier designs
 

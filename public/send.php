@@ -4,9 +4,8 @@
  * The page calls it in the background; without JavaScript it answers with a normal page.
  */
 declare(strict_types=1);
+require __DIR__ . '/app/lib.php';
 
-const MAIL_TO   = 'moayad@sadadecor.com';   // who receives the requests (several: 'a@x.com, b@x.com')
-const MAIL_FROM = 'moayad@sadadecor.com';   // must be a real mailbox of this domain on Hostinger
 const SITE_NAME = 'Sada Alrayan website';
 const MAX_PER_HOUR = 20;                    // from one visitor address
 
@@ -65,13 +64,15 @@ if ($name === '' || strlen((string) preg_replace('/\D/', '', $phone)) < 7) {
     answer(422, false, 'Please add your name and a phone number we can call.');
 }
 
-// a simple brake on repeated sending; it keeps only a scrambled form of the address, in the server's temporary folder
-$file = sys_get_temp_dir() . '/sada-form-' . hash('sha256', __FILE__ . ($_SERVER['REMOTE_ADDR'] ?? ''));
-$times = array_filter(array_map('intval', @file($file) ?: []), fn (int $t): bool => $t > time() - 3600);
-if (count($times) >= MAX_PER_HOUR) {
+// a brake on repeated sending; a problem with it must never block a real request
+try {
+    $full = too_many('form', $_SERVER['REMOTE_ADDR'] ?? '', MAX_PER_HOUR, 3600);
+} catch (Throwable) {
+    $full = false;
+}
+if ($full) {
     answer(429, false, 'We received several requests from you already. Please call us or send a WhatsApp message.');
 }
-@file_put_contents($file, implode("\n", [...$times, time()]), LOCK_EX);
 
 $lines = ["Name: $name", "Phone: $phone", "Project: $type"];
 if ($liked !== '') {
@@ -82,7 +83,7 @@ $body = "A new consultation request from the website.\n\n" . implode("\n", $line
 $subject = "Consultation request: $name" . ($type !== '' ? " ($type)" : '');
 
 $sent = mail(
-    MAIL_TO,
+    content()['company']['form_to'],   // set in the admin panel, under Company details
     mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n"),
     chunk_split(base64_encode($body)),
     [
