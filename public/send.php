@@ -74,11 +74,21 @@ if ($full) {
     answer(429, false, 'We received several requests from you already. Please call us or send a WhatsApp message.');
 }
 
+// kept in the admin panel first, so a request is safe even when its email is not delivered
+$saved = false;
+try {
+    change_leads(fn (array $all): array => count($all) < 10000 ? [['id' => bin2hex(random_bytes(8)), 'time' => time(), 'name' => $name, 'phone' => $phone, 'type' => $type, 'liked' => $liked, 'message' => $message, 'state' => 'new', 'note' => ''], ...$all] : throw new RuntimeException('The list of leads is full.'));
+    $saved = true;
+} catch (Throwable $x) {
+    error_log('Consultation form: the request was not saved in the panel. ' . $x->getMessage());
+}
+
 $lines = ["Name: $name", "Phone: $phone", "Project: $type"];
 if ($liked !== '') {
     $lines[] = "Liked: $liked";
 }
 $body = "A new consultation request from the website.\n\n" . implode("\n", $lines) . ($message !== '' ? "\n\nMessage:\n$message" : '')
+    . ($saved ? "\n\nSee all requests: " . BASE . "admin/#leads" : "")
     . "\n\nSent " . (new DateTimeImmutable('now', new DateTimeZone('Asia/Dubai')))->format('j F Y, g:i A') . ' (Dubai time)';
 $subject = "Consultation request: $name" . ($type !== '' ? " ($type)" : '');
 
@@ -97,6 +107,6 @@ $sent = mail(
 
 if (!$sent) {
     error_log('Consultation form: the server did not accept the email.');
-    answer(502, false, 'We could not send your request just now.');
+    $saved || answer(502, false, 'We could not send your request just now.');
 }
 answer(200, true, 'Thank you. We will call you soon.');

@@ -278,6 +278,25 @@ if (isset($_GET['do'])) {
                 $c = with_ids(clean(schema(), with_defaults(read_json(APP . '/content.json'), $h['content']), $bad, photos()));
                 locked('content', fn () => publish($c, $me['name'], $h['time'] ? 'restored:' . $h['time'] : 'restored:first'));
                 reply(['ok' => true, 'content' => $c, 'version' => version()]);
+            case 'leads':
+                reply(['leads' => leads()]);
+            case 'lead':
+                in_array($s('state'), LEAD_STATES, true) || throw new DomainException('Unknown state.');
+                $found = false;
+                $all = change_leads(function (array $all) use ($s, &$found): array {
+                    foreach ($all as $k => $x) {
+                        if ($x['id'] === $s('id')) {
+                            $found = true;
+                            $all[$k]['state'] = $s('state');
+                            $all[$k]['note'] = mb_substr(trim((string) preg_replace('/[^\P{C}\n]+/u', '', mb_scrub($s('note'), 'UTF-8'))), 0, 3000);
+                        }
+                    }
+                    return $all;
+                });
+                $found || throw new DomainException('This lead is no longer in the list.');
+                reply(['ok' => true, 'leads' => $all]);
+            case 'delete-lead':
+                reply(['ok' => true, 'leads' => change_leads(fn (array $all): array => array_filter($all, fn ($x): bool => $x['id'] !== $s('id')))]);
             case 'upload':
                 reply(['ok' => true, 'photos' => add_photo()]);
             case 'delete-photo':
@@ -354,7 +373,7 @@ if (isset($_GET['do'])) {
 }
 
 $all = photos();
-$data = ['content' => content(), 'schema' => schema(), 'screens' => screens(), 'photos' => $all, 'order' => array_map('strval', array_keys($all)), 'icons' => array_map(fn ($i) => $i[1], ICONS), 'land' => LAND, 'version' => version(), 'csrf' => $token, 'me' => ['id' => $me['id'], 'name' => $me['name'], 'role' => $me['role']], 'people' => $me['role'] === 'owner' ? people() : [], 'passMin' => PASS_MIN];
+$data = ['content' => content(), 'schema' => schema(), 'screens' => screens(), 'photos' => $all, 'order' => array_map('strval', array_keys($all)), 'icons' => array_map(fn ($i) => $i[1], ICONS), 'land' => LAND, 'version' => version(), 'csrf' => $token, 'me' => ['id' => $me['id'], 'name' => $me['name'], 'role' => $me['role']], 'leads' => leads(), 'people' => $me['role'] === 'owner' ? people() : [], 'passMin' => PASS_MIN];
 $v = fn (string $f): string => "$f?v=" . substr(md5_file(__DIR__ . "/$f"), 0, 8);
 ?>
 <!DOCTYPE html>

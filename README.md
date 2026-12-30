@@ -16,7 +16,7 @@ Plain PHP 8.1 or newer, no database and nothing to install. The hosting needs PH
 
 ## Where the client's changes are kept
 
-In the folder `sada-data`, beside `public_html` on the server: the published content, 60 earlier versions, the accounts and the list of uploaded photos.
+In the folder `sada-data`, beside `public_html` on the server: the published content, 60 earlier versions, the leads from the form, the accounts and the list of uploaded photos.
 It is made by itself on the first visit. Visitors cannot reach it, and uploading a new version of the website does not touch it.
 **For a backup, download `sada-data` and `public_html/uploads`.** Never put either of them in this repository.
 

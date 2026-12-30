@@ -2,7 +2,7 @@
 "use strict";
 {
 const D=JSON.parse(document.getElementById("data").textContent),S=D.schema,P=D.photos;
-let C=D.content,version=D.version,dirty=false,here="home",people=D.people,photoNames=D.order;
+let C=D.content,version=D.version,dirty=false,leads=D.leads,here="leads",people=D.people,photoNames=D.order;
 const page=document.getElementById("page"),nav=document.getElementById("nav"),state=document.getElementById("state"),bPub=document.getElementById("publish"),bPre=document.getElementById("preview");
 
 /* ---------- helpers ---------- */
@@ -132,11 +132,11 @@ function fields(f,o,path,on=()=>{}){return Object.entries(f.fields).map(([k,x])=
 const ready=el=>el.querySelectorAll("textarea").forEach(grow);
 
 /* ---------- screens ---------- */
-const extra={photos:["Photos",photosScreen],history:["History",historyScreen],people:["People",peopleScreen]};
+const extra={leads:["Leads",leadsScreen],photos:["Photos",photosScreen],history:["History",historyScreen],people:["People",peopleScreen]};
 const draw=()=>{
-  if(!D.screens[here]&&!extra[here])here="home";
-  nav.replaceChildren(...Object.entries(D.screens).map(([k,s])=>[k,s[0]]).concat(Object.entries(extra).map(([k,s])=>[k,k==="people"&&D.me.role!=="owner"?"My account":s[0]])).map(([k,t])=>h("a",{href:"#"+k,"aria-current":k===here?"page":null},t)),h("button",{type:"button",onclick:signOut},"Sign out"));
-  nav.querySelector("[aria-current]")?.scrollIntoView({block:"nearest",inline:"center"});
+  if(!D.screens[here]&&!extra[here])here="leads";
+  nav.replaceChildren(...[["leads","Leads"]].concat(Object.entries(D.screens).map(([k,s])=>[k,s[0]]),Object.entries(extra).filter(([k])=>k!=="leads").map(([k,s])=>[k,k==="people"&&D.me.role!=="owner"?"My account":s[0]])).map(([k,t])=>h("a",{href:"#"+k,"aria-current":k===here?"page":null},t,k==="leads"&&h("b",{id:"count"}))),h("button",{type:"button",onclick:signOut},"Sign out"));
+  count();nav.querySelector("[aria-current]")?.scrollIntoView({block:"nearest",inline:"center"});
   if(extra[here]){page.replaceChildren();extra[here][1]();return}
   const s=D.screens[here];
   page.replaceChildren(h("h1",{},s[0]),...s[2].map(([path,title,help],i)=>{
@@ -146,7 +146,7 @@ const draw=()=>{
     const d=h("details",{className:"part","data-at":path,ontoggle:()=>{if(d.open){make();ready(body)}}},h("summary",{},h("h2",{},title),h("span",{},help)),body);d.fill=make;
     if(i===0){d.open=true;make()}return d}));
   ready(page)};
-const route=()=>{if(!dirty)say("");here=location.hash.slice(1)||"home";draw();page.focus({preventScroll:true});scrollTo(0,0)};
+const route=()=>{if(!dirty)say("");here=location.hash.slice(1)||"leads";draw();page.focus({preventScroll:true});scrollTo(0,0)};
 addEventListener("hashchange",route);
 let wide=innerWidth;addEventListener("resize",()=>{if(innerWidth!==wide){wide=innerWidth;ready(page)}});
 
@@ -185,6 +185,38 @@ bPre.addEventListener("click",async()=>{
 
 const signOut=async()=>{if(dirty&&!await ask("Sign out without publishing?","Your changes will be lost.","Sign out"))return;try{await api("sign-out");dirty=false;location.replace("./")}catch(e){oops(e)}};
 
+/* ---------- leads ---------- */
+const STATES={new:"New",contacted:"Contacted",won:"Won",closed:"Not going ahead"};
+const count=()=>{const n=leads.filter(x=>x.state==="new").length,b=document.getElementById("count");if(b){b.textContent=n||"";b.hidden=!n;b.setAttribute("aria-label",n+" new")}};
+const day=t=>new Date(t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Dubai"});
+const digits=p=>{const d=p.replace(/\D/g,"");return p.trim().startsWith("+")?d:d.startsWith("00")?d.slice(2):d.startsWith("0")?"971"+d.slice(1):d};
+let show="",find="",drawLeads=null;
+/* looks for new requests when the panel is opened again and every two minutes while it is on the screen; never while a note is being written */
+const fresh=async()=>{if(document.hidden)return;try{const r=await api("leads");if(document.activeElement?.closest?.(".lead"))return;const same=JSON.stringify(r.leads)===JSON.stringify(leads);leads=r.leads;count();if(!same&&here==="leads"&&drawLeads)drawLeads()}catch{}};
+document.addEventListener("visibilitychange",fresh);setInterval(fresh,120000);
+function leadsScreen(){
+  const list=h("div",{className:"rows"}),tabs=h("div",{className:"tabs",role:"group","aria-label":"Show leads"}),none=h("p",{className:"empty"}),open=new Set();
+  const csv=()=>{const safe=v=>{v=String(v??"");if(/^[=+\-@\t]/.test(v)&&!/^\+?[\d\s()-]+$/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
+    const text="\ufeff"+[["Date","Name","Phone","Project","Liked","Message","Status","Notes"],...leads.map(x=>[day(x.time),x.name,x.phone,x.type,x.liked,x.message,STATES[x.state],x.note])].map(r=>r.map(safe).join(",")).join("\r\n");
+    const a=h("a",{href:URL.createObjectURL(new Blob([text],{type:"text/csv"})),download:"sada-alrayan-leads.csv"});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  const card=x=>{
+    const state=options(h("select",{"aria-label":"Status of "+x.name}),Object.entries(STATES),x.state),note=h("textarea",{value:x.note,rows:2,maxLength:3000,id:uid()}),told=h("span",{className:"note",role:"status"});
+    const save=async()=>{told.textContent="Saving…";try{const r=await api("lead",{id:x.id,state:state.value,note:note.value});leads=r.leads;x.state=state.value;x.note=note.value.trim();top();tab();count();told.textContent="Saved"}catch(e){told.textContent="";state.value=x.state;oops(e)}};
+    state.addEventListener("change",save);note.addEventListener("input",()=>{grow(note);told.textContent=""});note.addEventListener("change",save);
+    const sum=h("summary"),top=()=>sum.replaceChildren(h("span",{},x.name,h("i",{},x.type+" · "+day(x.time))),h("em",{className:"s-"+x.state},STATES[x.state]));top();
+    const d=h("details",{className:"lead",open:open.has(x.id),ontoggle:()=>{d.open?open.add(x.id):open.delete(x.id);if(d.open)grow(note)}},sum,h("div",{className:"inside"},
+      h("div",{className:"acts"},h("a",{className:"btn main",href:"tel:"+x.phone.replace(/[^\d+]/g,"")},"Call "+x.phone),h("a",{className:"btn",href:"https://wa.me/"+digits(x.phone),target:"_blank",rel:"noopener"},"WhatsApp")),
+      x.liked&&h("p",{className:"said"},h("b",{},"Liked"),x.liked),h("p",{className:"said"},h("b",{},"Message"),x.message||"No message"),
+      h("div",{className:"pair"},h("div",{className:"field"},h("span",{className:"lab"},"Status"),state)),
+      h("div",{className:"field"},h("label",{htmlFor:note.id},"Your notes"),note,h("small",{},"Only people with an account here can see them. They save by themselves.")),told,
+      h("div",{className:"acts end"},h("button",{type:"button",className:"danger",onclick:async()=>{if(await ask("Delete this lead?",`The request from ${x.name} is deleted for good. This cannot be undone.`,"Delete"))try{leads=(await api("delete-lead",{id:x.id})).leads;drawLeads();count()}catch(e){oops(e)}}},"Delete this lead"))));
+    return h("div",{},d)};
+  const tab=()=>tabs.replaceChildren(...[["","All"],...Object.entries(STATES)].map(([k,t])=>h("button",{type:"button","aria-pressed":String(show===k),onclick:()=>{show=k;drawLeads()}},`${t} (${k?leads.filter(x=>x.state===k).length:leads.length})`)));
+  drawLeads=()=>{const q=find.toLowerCase(),a=leads.filter(x=>(!show||x.state===show)&&(!q||[x.name,x.phone,x.type,x.liked,x.message,x.note].join(" ").toLowerCase().includes(q)||(/\d{3}/.test(q)&&digits(x.phone).includes(q.replace(/\D/g,"").replace(/^0+/,"")))));
+    tab();list.replaceChildren(...a.map(card));none.hidden=!!a.length;none.textContent=leads.length?"No leads match this.":"No requests yet. When someone sends the form on the website, it appears here.";list.querySelectorAll("details[open] textarea").forEach(grow)};
+  page.append(h("div",{className:"head"},h("h1",{},"Leads"),h("button",{type:"button",onclick:csv},"Download for Excel")),h("p",{className:"intro"},"Every request sent with the form on the website, newest first."),
+    h("input",{type:"search",placeholder:"Search by name, phone or text","aria-label":"Search leads",value:find,oninput:e=>{find=e.target.value;drawLeads()}}),tabs,list,none);drawLeads();fresh()}
+
 /* ---------- photos, history, people ---------- */
 function photosScreen(){
   const grid=h("div",{className:"pics"}),show=()=>grid.replaceChildren(...photoNames.filter(id=>P[id]).map(id=>h("figure",{},h("img",{src:thumb(id),alt:P[id].name||"",loading:"lazy"}),h("figcaption",{},h("span",{},`${P[id].w} × ${P[id].h}`),P[id].own&&h("button",{type:"button","aria-label":"Delete this photo",onclick:async()=>{
@@ -215,5 +247,5 @@ function peopleScreen(){
   page.append(h("h1",{},owner?"People":"My account"),...(owner?[h("p",{className:"intro"},"Everyone here can edit and publish the website. Only the owner can add or remove people."),list,form("Add a person","Add person",[a,m,w],async()=>{people=(await api("add-person",{name:a[1].value,email:m[1].value,new:w[1].value})).people;show();tell("Person added","They can sign in now at "+location.host+"/admin")})]:[]),
     form("Change my password","Change password",[o,n],async()=>{await api("password",{old:o[1].value,new:n[1].value});tell("Password changed","Use the new password next time you sign in.")}));if(owner)show()}
 
-here=location.hash.slice(1)||"home";draw();say("");
+here=location.hash.slice(1)||"leads";draw();say("");
 }

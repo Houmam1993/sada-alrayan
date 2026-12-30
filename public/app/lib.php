@@ -81,7 +81,37 @@ function content(): array
     } catch (RuntimeException) {
         $saved = null;
     }
-    return $saved ? with_defaults($default, $saved) : $default;
+    if (!$saved) {
+        return $default;
+    }
+    // the privacy page must say where requests are kept, also when the client published before the list of leads existed
+    foreach ($saved['privacy']['items'] ?? [] as $k => $x) {
+        $saved['privacy']['items'][$k]['text'] = str_replace('The form sends them to our team by email.', 'The form sends them to our team by email and keeps them in the private admin area of this website.', $x['text']);
+    }
+    return with_defaults($default, $saved);
+}
+
+const LEAD_STATES = ['new', 'contacted', 'won', 'closed'];
+
+/** The requests sent with the form, newest first. */
+function leads(): array
+{
+    return read_json(data_dir() . '/leads.json') ?? [];
+}
+
+/** Changes the list of leads safely. A damaged file is set aside, never overwritten. */
+function change_leads(callable $work): array
+{
+    return locked('leads', function () use ($work): array {
+        $file = data_dir() . '/leads.json';
+        $all = read_json($file);
+        if ($all === null && is_file($file)) {
+            rename($file, data_dir() . '/leads-damaged-' . time() . '.json');
+        }
+        $all = array_values($work($all ?? []));
+        write_json($file, $all);
+        return $all;
+    });
 }
 
 /** Every photo by name: the ones that came with the website and the uploaded ones. */
