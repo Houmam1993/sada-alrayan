@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://houmam1993.github.io/sada-alrayan/sitemap.xml
